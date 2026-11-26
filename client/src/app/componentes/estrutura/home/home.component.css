@@ -1,303 +1,229 @@
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-section{
-    font-family: "Work Sans", Arial, sans-serif;
-    background:#f7f7f7;
+section {
+  font-family: "Work Sans", Arial, sans-serif;
+  background: #f7f7f7;
 }
 
 /*==================================*/
 /* HERO */
 /*==================================*/
 
-.hero{
-
-    background:url("../../../../assets/imgs/imagens/bg_02.png") center center;
-    background-size:cover;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
-
-    min-height:100vh;
-
-    padding:30px;
-
+.hero {
+  background: url("../../../../assets/imgs/imagens/MODULO DE RECONHECIMENTO DE IMPACTO.jpeg") center center;
+  background-size: cover;
+  position: relative;
+  min-height: 100vh;
+  padding: 30px;
 }
 
-.glass-card{
-
-    width:100%;
-    max-width:520px;
-
-    padding:60px 40px;
-
-    border-radius:30px;
-
-    background:rgba(0,0,0,.35);
-
-    backdrop-filter:blur(12px);
-
-    color:#FFF;
-
-    text-align:center;
-
+.hero-brand {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  width: min(430px, 46vw);
+  transform: translate(-50%, -50%);
 }
 
-.glass-card h1{
-
-    font-size:4rem;
-
-    font-weight:800;
-
-    line-height:1;
-
+.hero-brand img {
+  display: block;
+  width: 100%;
+  max-height: 40vh;
+  object-fit: contain;
 }
 
-.glass-card span{
-
-    display:block;
-
-    color:#00B5E2;
-
+.hero-copy {
+  position: absolute;
+  right: 30px;
+  bottom: 24px;
+  left: 30px;
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  text-align: center;
 }
 
-.glass-card p{
-
-    margin-top:30px;
-
-    font-size:1.3rem;
-
-    font-style:italic;
-
-    opacity:.95;
-
+.hero-copy h1 {
+  font-size: clamp(1.25rem, 2vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.15;
 }
 
-.logos{
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    gap:25px;
-
-    margin-top:50px;
-
+.hero-copy h1 span {
+  color: #00b5e2;
 }
 
-.logos img{
+.hero-copy p {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
 
-    height:55px;
+.logos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  margin-top: 16px;
+}
 
+.logos img {
+  max-width: 42%;
+  height: 28px;
+  object-fit: contain;
 }
 
 /*==================================*/
 /* PROGRAMAS */
 /*==================================*/
 
-.programas{
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    background:#FFF;
-
-    padding:50px;
-
+.programas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #fff;
+  padding: 50px;
 }
 
-.conteudo{
-
-    width:100%;
-    max-width:650px;
-
+.conteudo {
+  width: 100%;
+  max-width: 650px;
 }
 
-.programas h2{
-
-    text-align:center;
-
-    font-size:3rem;
-
-    margin-bottom:50px;
-
-    font-weight:700;
-
+.programas h2 {
+  text-align: center;
+  font-size: 3rem;
+  margin-bottom: 50px;
+  font-weight: 700;
 }
 
 /*==================================*/
 
-.programa{
-
-    height:210px;
-
-    border-radius:20px;
-
-    background:#FFF;
-
-    border:1px solid #ddd;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    flex-direction:column;
-
-    text-decoration:none;
-
-    color:#777;
-
-    transition:.3s;
-
-    box-shadow:0 5px 15px rgba(0,0,0,.05);
-
+.programa {
+  height: 210px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #ddd;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-decoration: none;
+  color: #777;
+  transition: 0.3s;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
 }
 
-.programa:hover{
-
-    transform:translateY(-6px);
-
-    box-shadow:0 15px 30px rgba(0,0,0,.15);
-
+.programa:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
 }
 
-.programa img{
-
-    width:70%;
-
+.programa img {
+  width: 70%;
 }
 
-.programa h4{
-
-    text-align:center;
-
-    font-weight:700;
-
+.programa h4 {
+  text-align: center;
+  font-weight: 700;
 }
 
-.programa small{
-
-    text-transform:uppercase;
-
-    color:#999;
-
+.programa small {
+  text-transform: uppercase;
+  color: #999;
 }
 
-.ativo{
-
-    box-shadow:0 15px 30px rgba(0,0,0,.18);
-
+.ativo {
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.18);
 }
 
-.descricao{
-
-    text-align:center;
-
-    margin-top:45px;
-
-    font-size:1.2rem;
-
-    color:#444;
-
-    line-height:1.6;
-
+.descricao {
+  text-align: center;
+  margin-top: 45px;
+  font-size: 1.2rem;
+  color: #444;
+  line-height: 1.6;
 }
 
 /*==================================*/
 /* TABLET */
 /*==================================*/
 
-@media(max-width:991px){
+@media (max-width: 991px) {
+  .hero {
+    min-height: 620px;
+  }
 
-.hero{
+  .hero-brand {
+    width: min(400px, 58vw);
+  }
 
-    min-height:500px;
+  .hero-copy {
+    right: 24px;
+    left: 24px;
+  }
 
-}
+  .programas {
+    padding: 40px 25px;
+  }
 
-.programas{
-
-    padding:40px 25px;
-
-}
-
-.glass-card h1{
-
-    font-size:3rem;
-
-}
-
-.programas h2{
-
-    font-size:2.4rem;
-
-}
-
+  .programas h2 {
+    font-size: 2.4rem;
+  }
 }
 
 /*==================================*/
 /* CELULAR */
 /*==================================*/
 
-@media(max-width:768px){
+@media (max-width: 768px) {
+  .hero {
+    min-height: 620px;
+  }
 
-.hero{
+  .hero-brand {
+    width: min(360px, 78vw);
+  }
 
-    min-height:420px;
+  .hero-copy {
+    right: 15px;
+    bottom: 16px;
+    left: 15px;
+    padding: 16px;
+  }
 
-}
+  .hero-copy p {
+    font-size: 0.85rem;
+  }
 
-.glass-card{
+  .logos {
+    gap: 16px;
+    margin-top: 12px;
+  }
 
-    padding:40px 25px;
+  .logos img {
+    height: 28px;
+  }
 
-}
+  .programas {
+    padding: 30px 15px;
+  }
 
-.glass-card h1{
+  .programas h2 {
+    font-size: 2rem;
+  }
 
-    font-size:2.5rem;
+  .programa {
+    height: 170px;
+  }
 
-}
-
-.glass-card p{
-
-    font-size:1rem;
-
-}
-
-.programas{
-
-    padding:30px 15px;
-
-}
-
-.programas h2{
-
-    font-size:2rem;
-
-}
-
-.programa{
-
-    height:170px;
-
-}
-
-.descricao{
-
-    font-size:1rem;
-
-}
-
+  .descricao {
+    font-size: 1rem;
+  }
 }

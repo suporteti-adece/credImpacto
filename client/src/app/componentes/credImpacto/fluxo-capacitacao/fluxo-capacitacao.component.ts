@@ -68,7 +68,7 @@ export class FluxoCapacitacaoComponent {
       subtitulo: 'Soluções criativas para desafios sociais',
       descricao:
         'Desenvolvimento de modelos inovadores com foco em impacto territorial, sustentabilidade e transformação comunitária.',
-      imagem: 'assets/imgs/imagens/MODULO DE RECONHECIMENTO DE IMPACTO.jpeg',
+      imagem: 'assets/imgs/imagens/negocio_impacto.jpg',
       cor: 'azul',
       invertido: false,
     },
