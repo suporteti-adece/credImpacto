@@ -134,7 +134,7 @@ img:hover {
   margin: auto;
   color: #fff;
   font-family: "Inter", sans-serif;
-  font-size: 1.25rem;
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
   line-height: 1.6;
 }
 
@@ -369,6 +369,7 @@ img:hover {
   color: var(--text-light);
   line-height: 1.6;
   margin-bottom: 0;
+  font-size: clamp(1rem, 1.5vw, 1.05rem);
 }
 
 /* ==========================================================

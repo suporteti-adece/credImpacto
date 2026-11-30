@@ -103,7 +103,7 @@ MONITORAMENTO
 .section-subtitle {
   font-family: "Inter", Arial, sans-serif;
   color: #3a3a3a;
-  font-size: 1.25rem;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
   max-width: 700px;
   margin: auto;
   line-height: 1.8;
@@ -237,7 +237,7 @@ AÇÕES DE MONITORAMENTO
 
 .monitoramento-card p {
   font-family: "Inter", sans-serif;
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
   color: #444;
   line-height: 1.8;
   text-align: center;
