@@ -88,7 +88,8 @@ section {
   justify-content: center;
   align-items: center;
   background: #fff;
-  padding: 50px;
+  min-height: 100vh;
+  padding: 40px;
 }
 
 .conteudo {
@@ -99,25 +100,32 @@ section {
 .programas h2 {
   text-align: center;
   font-size: 3rem;
-  margin-bottom: 50px;
+  margin-bottom: 40px;
   font-weight: 700;
 }
 
 /*==================================*/
 
 .programa {
-  height: 210px;
+  position: relative;
+  height: 190px;
+  padding: 24px;
+  overflow: hidden;
   border-radius: 20px;
   background: #fff;
-  border: 1px solid #ddd;
+  border: 1px solid #e1e1e1;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
   text-decoration: none;
   color: #777;
-  transition: 0.3s;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.programa:not(.ativo) {
+  display: none;
 }
 
 .programa:hover {
@@ -126,7 +134,10 @@ section {
 }
 
 .programa img {
-  width: 70%;
+  display: block;
+  width: min(75%, 230px);
+  max-height: 110px;
+  object-fit: contain;
 }
 
 .programa h4 {
@@ -139,13 +150,34 @@ section {
   color: #999;
 }
 
-.ativo {
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.18);
+.programa.ativo {
+  border: 2px solid #15925a;
+  background: linear-gradient(145deg, #ffffff 70%, #eef8f3);
+  box-shadow: 0 15px 30px rgba(21, 146, 90, 0.18);
+}
+
+.programa.ativo:hover {
+  border-color: #10794a;
+  box-shadow: 0 18px 34px rgba(21, 146, 90, 0.24);
+}
+
+.programa-status {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #15925a;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .descricao {
   text-align: center;
-  margin-top: 45px;
+  margin: 35px 0 0;
   font-size: 1.2rem;
   color: #444;
   line-height: 1.6;
