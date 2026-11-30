@@ -47,13 +47,13 @@ export class FluxoCapacitacaoComponent {
     {
       numero: 4,
       // titulo: 'Aprovação',
-      descricao: 'Visita técnica e Análise de crédito',
+      descricao: 'Visita técnica e análise de crédito',
       azul: true,
     },
     {
       numero: 5,
       // titulo: 'Acompanhamento',
-      descricao: 'Aprovação e Contratação',
+      descricao: 'Aprovação e contratação',
     },
     {
       numero: 6,
