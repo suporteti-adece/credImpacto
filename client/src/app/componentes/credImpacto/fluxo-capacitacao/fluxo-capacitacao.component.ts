@@ -47,13 +47,13 @@ export class FluxoCapacitacaoComponent {
     {
       numero: 4,
       // titulo: 'Aprovação',
-      descricao: 'Visita técnica e Análise de crédito',
+      descricao: 'Visita técnica e análise de crédito',
       azul: true,
     },
     {
       numero: 5,
       // titulo: 'Acompanhamento',
-      descricao: 'Aprovação e Contratação',
+      descricao: 'Aprovação e contratação',
     },
     {
       numero: 6,
@@ -68,7 +68,7 @@ export class FluxoCapacitacaoComponent {
       subtitulo: 'Soluções criativas para desafios sociais',
       descricao:
         'Desenvolvimento de modelos inovadores com foco em impacto territorial, sustentabilidade e transformação comunitária.',
-      imagem: 'assets/imgs/imagens/MODULO DE RECONHECIMENTO DE IMPACTO.jpeg',
+      imagem: 'assets/imgs/imagens/negocio_impacto.jpg',
       cor: 'azul',
       invertido: false,
     },

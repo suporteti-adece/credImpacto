@@ -241,8 +241,15 @@ AÇÕES DE MONITORAMENTO
   color: #444;
   line-height: 1.8;
   text-align: center;
-  font-style: italic;
+  /* font-style: italic; */
   margin: 0;
+}
+
+.font-italic {
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  text-decoration: underline;
 }
 
 /*=====================================================

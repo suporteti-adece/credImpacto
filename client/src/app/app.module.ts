@@ -23,6 +23,8 @@ import { authInterceptor } from './services/interceptors/auth.interceptor';
 import { DiretivasModule } from './directives/diretivas.module';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AcessibilidadeComponent } from './componentes/estrutura/acessibilidade/acessibilidade.component';
+import { PaginaConstrucaoComponent } from './componentes/sistema/alertas/pagina-construcao/pagina-construcao.component';
+import { PaginaErroCadastroComponent } from './componentes/sistema/alertas/pagina-erro-cadastro/pagina-erro-cadastro.component';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -40,6 +42,8 @@ registerLocaleData(localePt, 'pt-BR');
     SidebarComponent,
     MenuLateralComponent,
     AcessibilidadeComponent,
+    PaginaConstrucaoComponent,
+    PaginaErroCadastroComponent,
   ],
   imports: [
     BrowserModule,

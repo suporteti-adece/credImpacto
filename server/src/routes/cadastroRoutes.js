@@ -30,7 +30,9 @@ function verificarECriarPasta(pastaPath) {
 const upload = multer({ storage });
 
 const router = Router();
-router.post("/registerCompleto", upload.fields([
+router.post("/registerCompleto",
+  CadastroController.verificarDisponibilidadeCadastro,
+  upload.fields([
     { name: "rgFile", maxCount: 1 },
     { name: "cnpjFile", maxCount: 1 },
     { name: "fotos", maxCount: 20 },

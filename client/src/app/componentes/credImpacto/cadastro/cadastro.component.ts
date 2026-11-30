@@ -621,6 +621,15 @@ export class CadastroComponent implements OnInit {
       error: (erro) => {
         console.error(erro);
         this.loading = false;
+
+        if (
+          erro.status === 403 &&
+          erro.error?.code === 'CADASTRO_INDISPONIVEL'
+        ) {
+          void this.router.navigate(['/cadastro-indisponivel']);
+          return;
+        }
+
         // alert('Erro ao enviar cadastro.');
         Swal.fire({
           icon: 'error',

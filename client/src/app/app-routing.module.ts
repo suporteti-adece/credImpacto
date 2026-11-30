@@ -7,6 +7,7 @@ import { MainLayoutComponent } from './layouts/main-layout/main-layout.component
 import { LoginComponent } from './componentes/sistema/login/login.component';
 import { ResetSenhaComponent } from './componentes/sistema/reset-senha/reset-senha.component';
 import { MenuLateralComponent } from './layouts/menu-lateral/menu-lateral.component';
+import { PaginaErroCadastroComponent } from './componentes/sistema/alertas/pagina-erro-cadastro/pagina-erro-cadastro.component';
 
 const routes: Routes = [
   // Layout sem Header/Footer
@@ -30,6 +31,10 @@ const routes: Routes = [
       {
         path: 'resetsenha',
         component: ResetSenhaComponent,
+      },
+      {
+        path: 'cadastro-indisponivel',
+        component: PaginaErroCadastroComponent,
       },
     ],
   },

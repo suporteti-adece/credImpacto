@@ -16,7 +16,33 @@ function normalizarNome(nome) {
     .toLocaleUpperCase("pt-BR");
 }
 
+function cadastroEstaLiberado() {
+  const partesData = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Fortaleza",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const partes = Object.fromEntries(
+    partesData.map(({ type, value }) => [type, value]),
+  );
+  const dataAtual = `${partes.year}-${partes.month}-${partes.day}`;
+
+  return dataAtual >= "2027-01-10";
+}
+
 class CadastroControllers {
+  static verificarDisponibilidadeCadastro(req, res, next) {
+    if (!cadastroEstaLiberado()) {
+      return res.status(403).json({
+        code: "CADASTRO_INDISPONIVEL",
+        message: "O cadastro será liberado a partir de 10 de janeiro de 2027.",
+      });
+    }
+
+    return next();
+  }
+
   static async registerCompleto(req, res) {
     const t = await database.sequelize.transaction();
 
