@@ -1,0 +1,68 @@
+.cadastro-indisponivel {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: #f5f8f6;
+  font-family: "Work Sans", Arial, sans-serif;
+}
+
+.mensagem-cadastro {
+  width: min(100%, 620px);
+  padding: clamp(28px, 6vw, 56px);
+  border: 1px solid #e1e9e4;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(24, 76, 49, 0.1);
+  text-align: center;
+}
+
+.icone-aviso {
+  display: inline-grid;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f4ec;
+  color: #198754;
+  font-size: 1.6rem;
+}
+
+.mensagem-cadastro h1 {
+  margin-bottom: 16px;
+  color: #244b36;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 700;
+}
+
+.mensagem-cadastro p {
+  margin-bottom: 28px;
+  color: #526158;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.mensagem-cadastro strong {
+  color: #198754;
+}
+
+.btn-voltar {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: #198754;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.btn-voltar:hover {
+  background: #146c43;
+}
+
+.btn-voltar:focus-visible {
+  outline: 3px solid #75c697;
+  outline-offset: 3px;
+}

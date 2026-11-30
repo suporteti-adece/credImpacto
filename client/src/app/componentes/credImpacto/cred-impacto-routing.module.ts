@@ -9,6 +9,7 @@ import { FaleConoscoComponent } from './fale-conosco/fale-conosco.component';
 import { CadastroComponent } from './cadastro/cadastro.component';
 import { EditarDadosComponent } from './editar-dados/editar-dados.component';
 import { BaseCondicoesComponent } from './base-condicoes/base-condicoes.component';
+import { CadastroDisponibilidadeGuard } from './cadastro/cadastro-disponibilidade.guard';
 
 const routes: Routes = [
   {
@@ -38,7 +39,8 @@ const routes: Routes = [
   },
   {
     path: 'cadastro',
-    component: CadastroComponent
+    component: CadastroComponent,
+    canActivate: [CadastroDisponibilidadeGuard],
   },
   {
     path: 'editdados',
