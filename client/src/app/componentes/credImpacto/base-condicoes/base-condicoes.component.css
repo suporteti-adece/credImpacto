@@ -3,7 +3,7 @@
   --ink: #202020;
   --teal: #19a9c7;
   --teal-dark: #007a8a;
-  --gold: #c9dd28;
+  --gold: #d43f0abf;
   --text-secondary: #666;
   --border: #e5e7eb;
   display: block;
@@ -244,8 +244,9 @@
   display: grid;
   grid-template-columns: minmax(220px, 0.55fr) minmax(0, 1fr);
   gap: 24px;
-  padding: 0 0 0 17px;
+  padding: 0 0 10px 17px;
   border-left: 5px solid var(--gold);
+  border-bottom: 1px solid var(--border);
 }
 
 .condition-row + .condition-row {
