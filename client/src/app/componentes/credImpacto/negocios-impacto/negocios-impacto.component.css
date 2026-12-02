@@ -42,7 +42,7 @@ p {
 section {
   width: 100%;
   overflow: hidden;
-  padding: 80px 0;
+  padding: 15px 0;
 }
 
 /*=====================================================
@@ -126,8 +126,8 @@ NEGÓCIOS DE IMPACTO
   font-family: "Work Sans", Arial, sans-serif;
   font-weight: 700;
   font-size: 3rem;
-  margin-top: 50px;
-  margin-bottom: 50px;
+  margin-top: 30px;
+  margin-bottom: 20px;
 }
 
 .financiaveis-img {
@@ -265,7 +265,7 @@ CTA FINAL
 
 .btn-teste {
   font-family: "Inter", sans-serif;
-  font-size: 1.1rem !important;
+  font-size: var(--system-font-size-base) !important;
   background: var(--azul);
   border: none;
   border-radius: 30px;

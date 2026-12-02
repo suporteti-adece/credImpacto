@@ -87,6 +87,8 @@ FLUXO
   font-size: 1.25rem;
   color: #3A3A3a;
   margin-bottom: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12rem;
 }
 
 .titulo {

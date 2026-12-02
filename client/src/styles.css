@@ -1,5 +1,50 @@
 /* You can add global styles to this file, and also import other style files */
 
+:root {
+  --system-font-size-sm: clamp(0.875rem, 0.8rem + 0.2vw, 1rem);
+  --system-font-size-base: clamp(1rem, 0.9rem + 0.3vw, 1.25rem);
+  --system-font-size-md: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+  --system-font-size-lg: clamp(1.25rem, 1rem + 0.8vw, 2rem);
+  --system-font-size-xl: clamp(1.5rem, 1.1rem + 1.2vw, 2.5rem);
+  --system-font-size-display: clamp(2rem, 1.25rem + 2.5vw, 4rem);
+}
+
+body {
+  font-size: var(--system-font-size-base) !important;
+}
+
+* {
+  font-size: inherit !important;
+}
+
+h1 {
+  font-size: var(--system-font-size-display) !important;
+}
+
+h2 {
+  font-size: var(--system-font-size-xl) !important;
+}
+
+h3 {
+  font-size: var(--system-font-size-lg) !important;
+}
+
+h4 {
+  font-size: var(--system-font-size-md) !important;
+}
+
+h5 {
+  font-size: var(--system-font-size-lg) !important;
+}
+
+h6 {
+  font-size: var(--system-font-size-base) !important;
+}
+
+small {
+  font-size: var(--system-font-size-sm) !important;
+}
+
 body.alto-contraste {
   background-color: #000000 !important;
   color: #ffffff !important;
