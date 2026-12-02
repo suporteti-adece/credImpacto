@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 
-const DATA_LIBERACAO = '2027-01-10';
+const DATA_LIBERACAO = '2026-12-15';
 
 export function cadastroEstaLiberado(agora: Date = new Date()): boolean {
   const partesData = new Intl.DateTimeFormat('en-CA', {

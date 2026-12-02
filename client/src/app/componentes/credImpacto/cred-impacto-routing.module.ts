@@ -21,10 +21,10 @@ const routes: Routes = [
     path: 'fluxo',
     component: FluxoCapacitacaoComponent
   },
-  {
-    path: 'monitoramento',
-    component: MonitoramentoComponent
-  },
+  // {
+  //   path: 'monitoramento',
+  //   component: MonitoramentoComponent
+  // },
   {
     path: 'negocios',
     component: NegociosImpactoComponent

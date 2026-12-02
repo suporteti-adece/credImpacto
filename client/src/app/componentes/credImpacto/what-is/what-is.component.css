@@ -7,6 +7,8 @@
   --primary-dark: #048ea1;
   --secondary: #c9dd28;
 
+  --azul: #19a9c7;
+
   --text-dark: #2b2b2b;
   --text-light: #6f6f6f;
 
@@ -106,7 +108,7 @@ img:hover {
   margin-bottom: 25px;
   letter-spacing: 3px;
   font-family: "Inter", sans-serif;
-  text-transform: uppercase;
+  /* text-transform: uppercase; */
   font-weight: 600;
   color: rgba(255, 255, 255, 0.75);
   font-size: 1.25rem;
@@ -142,24 +144,23 @@ img:hover {
    HERO ICONS
 ========================================================== */
 
-.hero-icons{
-
-    background: transparent;
-    margin: -10px 0 0 0;
-    padding:0;
-    line-height:0;
+.hero-icons {
+  background: transparent;
+  margin: -10px 0 0 0;
+  padding: 0;
+  line-height: 0;
 }
 
-.hero-icons-img{
-    display:block;
-    width:100%;
-    height:auto;
-    transition:none;
-    transform:none;
+.hero-icons-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: none;
+  transform: none;
 }
 
-.hero-icons-img:hover{
-    transform:none;
+.hero-icons-img:hover {
+  transform: none;
 }
 
 /* ==========================================================
@@ -283,41 +284,41 @@ img:hover {
    OBJETIVOS
 ========================================================== */
 
-.objetivos{
-    position: relative;
-    overflow: hidden;
-    background: var(--secondary);
-    padding: 100px 0;
+.objetivos {
+  position: relative;
+  overflow: hidden;
+  background: var(--secondary);
+  padding: 100px 0;
 }
 
 /* Imagem superior esquerda */
 
-.objetivos::before{
-    content:"";
-    position:absolute;
-    width:220px;
-    height:220px;
-    top:-55px;
-    left:5px;
-    background:url("../../../../assets/imgs/imagens/engrenagem.png") no-repeat;
-    background-size:contain;
-    background-position:center;
-    z-index:1;
+.objetivos::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  top: -55px;
+  left: 5px;
+  background: url("../../../../assets/imgs/imagens/engrenagem.png") no-repeat;
+  background-size: contain;
+  background-position: center;
+  z-index: 1;
 }
 
 /* Imagem inferior direita */
 
-.objetivos::after{
-    content:"";
-    position:absolute;
-    width:220px;
-    height:220px;
-    right:-16px;
-    bottom:-30px;
-    background:url("../../../../assets/imgs/imagens/chart.png") no-repeat;
-    background-size:contain;
-    background-position:center;
-    z-index:1;
+.objetivos::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  right: -16px;
+  bottom: -30px;
+  background: url("../../../../assets/imgs/imagens/chart.png") no-repeat;
+  background-size: contain;
+  background-position: center;
+  z-index: 1;
 }
 
 .objetivos .section-title {
@@ -370,6 +371,46 @@ img:hover {
   line-height: 1.6;
   margin-bottom: 0;
   font-size: clamp(1rem, 1.5vw, 1.05rem);
+}
+
+/* =====================================================
+MONITORAMENTO
+===================================================== */
+
+.monitoramento {
+  background: var(--azul);
+  padding: 60px 0 70px;
+
+}
+
+.capacitacao {
+  padding: 90px 0;
+}
+
+.trilha-card {
+  margin-bottom: 60px;
+}
+
+.cta-impacto {
+  padding-top: 30px;
+}
+
+.titulo {
+  font-family: "Work Sans", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 3rem;
+  margin-bottom: 50px;
+  color: #e6f2f3;
+}
+
+.section-subtitle {
+  font-family: "Inter", Arial, sans-serif;
+  color: #e6f7f9;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  max-width: 700px;
+  margin: auto;
+  line-height: 1.8;
+  margin-bottom: 10px;
 }
 
 /* ==========================================================
