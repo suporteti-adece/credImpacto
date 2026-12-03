@@ -38,7 +38,7 @@ echo -e "${VERDE}Configuração validada com sucesso!${NC}"
 # Etapa 3 - Atualizar frontend
 echo -e "\n${AMARELO}[3/3] Construindo e atualizando frontend...${NC}"
 
-sudo docker compose up -d --build frontend
+sudo docker compose up -d --build --no-deps frontend
 
 echo -e "\n${VERDE}============================================${NC}"
 echo -e "${VERDE}     ATUALIZAÇÃO CONCLUÍDA COM SUCESSO       ${NC}"
