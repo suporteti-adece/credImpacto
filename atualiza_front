@@ -1,0 +1,50 @@
+#!/bin/bash
+
+set -Eeuo pipefail
+
+# Cores das mensagens
+VERDE='\033[0;32m'
+VERMELHO='\033[0;31m'
+AMARELO='\033[1;33m'
+AZUL='\033[0;36m'
+NC='\033[0m'
+
+# Tratamento de erros
+trap 'echo -e "\n${VERMELHO}ERRO: Atualização interrompida na linha ${LINENO}.${NC}"' ERR
+
+# Acessar o diretório onde está o script
+cd "$(dirname "$(realpath "$0")")"
+
+echo -e "${AZUL}============================================${NC}"
+echo -e "${AZUL}     ATUALIZAÇÃO DO FRONTEND - PRODUÇÃO      ${NC}"
+echo -e "${AZUL}============================================${NC}"
+
+echo "Início: $(date '+%d/%m/%Y %H:%M:%S')"
+
+# Etapa 1 - Atualizar repositório
+echo -e "\n${AMARELO}[1/3] Atualizando repositório Git...${NC}"
+
+git pull --ff-only origin main
+
+echo -e "${VERDE}Repositório atualizado com sucesso!${NC}"
+
+# Etapa 2 - Validar Docker Compose
+echo -e "\n${AMARELO}[2/3] Validando Docker Compose...${NC}"
+
+sudo docker compose config -q
+
+echo -e "${VERDE}Configuração validada com sucesso!${NC}"
+
+# Etapa 3 - Atualizar frontend
+echo -e "\n${AMARELO}[3/3] Construindo e atualizando frontend...${NC}"
+
+sudo docker compose up -d --build frontend
+
+echo -e "\n${VERDE}============================================${NC}"
+echo -e "${VERDE}     ATUALIZAÇÃO CONCLUÍDA COM SUCESSO       ${NC}"
+echo -e "${VERDE}============================================${NC}"
+
+echo "Término: $(date '+%d/%m/%Y %H:%M:%S')"
+
+# Exibir situação do container
+sudo docker compose ps frontend
