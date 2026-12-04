@@ -27,7 +27,9 @@ module.exports = (sequelize, DataTypes) => {
     bairro: DataTypes.STRING,
     rua: DataTypes.STRING,
     numero: DataTypes.STRING,
-    complemento: DataTypes.STRING
+    complemento: DataTypes.STRING,
+    profile_id: DataTypes.INTEGER,
+    polo_id: DataTypes.INTEGER
   }, {
     sequelize,
     modelName: 'Agente',

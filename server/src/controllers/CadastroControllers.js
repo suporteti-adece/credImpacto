@@ -245,7 +245,17 @@ class CadastroControllers {
 
   static async pegaCidades(req, res) {
     try {
+      let where = {};
+
+      if (req.query.disponiveisPolo === "true") {
+        const poloId = Number(req.query.poloId);
+        where = Number.isSafeInteger(poloId) && poloId > 0
+          ? { [Op.or]: [{ polo_id: null }, { polo_id: poloId }] }
+          : { polo_id: null };
+      }
+
       const cidadesFiltradas = await database.Cidades.findAll({
+        where,
         order: [["nome_municipio", "ASC"]],
         attributes: ["id", "nome_municipio"],
       });

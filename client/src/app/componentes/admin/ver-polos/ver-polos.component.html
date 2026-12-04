@@ -1,0 +1,198 @@
+<section class="admin-page">
+  <div class="container admin-shell">
+    <header class="page-header">
+      <div>
+        <small class="breadcrumb-custom">credimpacto &gt; <strong>Administração</strong></small>
+        <h1 class="titulo">Polos cadastrados</h1>
+        <p class="subtitulo">Consulte e edite os municípios e bairros associados a cada polo.</p>
+      </div>
+      <div class="summary-card">
+        <span>Total de polos</span>
+        <strong>{{ polos.length }}</strong>
+      </div>
+    </header>
+
+    @if (mensagem) {
+      <div class="alert-box" role="status">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+
+    <section class="table-card" aria-label="Polos cadastrados">
+      @if (carregando) {
+        <div class="loading-state">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>Carregando polos...</span>
+        </div>
+      } @else if (polos.length === 0) {
+        <div class="empty-state">
+          <i class="fa-solid fa-location-dot"></i>
+          <p>Nenhum polo cadastrado.</p>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Polo</th>
+                <th scope="col">Municípios</th>
+                <th scope="col">Bairros de Fortaleza</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (polo of polos; track polo.id) {
+                <tr>
+                  <td class="polo-name">{{ polo.nome_polo }}</td>
+                  <td>{{ municipiosDoPolo(polo) }}</td>
+                  <td>{{ bairrosDoPolo(polo) }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn-edit"
+                      (click)="editarPolo(polo)"
+                      [disabled]="salvando || carregandoCidades || carregandoBairros"
+                      [attr.aria-label]="'Editar polo ' + polo.nome_polo"
+                    >
+                      <i class="fa-solid fa-pen-to-square"></i>
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (poloEmEdicao) {
+      <section class="editor-card" aria-labelledby="editor-title">
+        <div class="editor-header">
+          <div>
+            <h2 id="editor-title">Editar polo</h2>
+            <p>Altere o nome e as áreas atendidas por este polo.</p>
+          </div>
+          <button
+            type="button"
+            class="btn-close-editor"
+            aria-label="Cancelar edição"
+            (click)="cancelarEdicao()"
+            [disabled]="salvando || carregandoCidades || carregandoBairros"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form [formGroup]="poloForm" (ngSubmit)="salvarEdicao()">
+          <div class="field-group">
+            <label for="nome_polo">Nome do polo</label>
+            <input id="nome_polo" class="form-control" type="text" formControlName="nome_polo" />
+            @if (nomePoloControl?.touched && nomePoloControl?.invalid) {
+              <small class="text-error">Informe o nome do polo.</small>
+            }
+          </div>
+
+          <div class="field-group">
+            <div class="section-heading">
+              <div>
+                <h3>Municípios</h3>
+                <p>Municípios já associados a outro polo não são exibidos.</p>
+              </div>
+              <span class="selection-count">{{ cidadesSelecionadas.length }} selecionado(s)</span>
+            </div>
+
+            <div class="options-box">
+              @if (carregandoCidades) {
+                <div class="loading-state">
+                  <i class="fa-solid fa-spinner fa-spin"></i>
+                  <span>Carregando municípios...</span>
+                </div>
+              } @else if (city_list.length === 0) {
+                <p class="empty-options">Não há municípios disponíveis para associação.</p>
+              } @else {
+                <div class="options-grid">
+                  @for (cidade of city_list; track cidade.id) {
+                    <label class="option-item">
+                      <input
+                        type="checkbox"
+                        [checked]="cidadeSelecionada(cidade.id)"
+                        (change)="toggleCidade(cidade)"
+                      />
+                      <span>{{ cidade.nome_municipio }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (erroCidades) {
+              <small class="text-error">Selecione pelo menos um município.</small>
+            }
+          </div>
+
+          @if (fortalezaSelecionada) {
+            <div class="field-group">
+              <div class="section-heading">
+                <div>
+                  <h3>Bairros de Fortaleza</h3>
+                  <p>Os bairros selecionados ficam exclusivos deste polo.</p>
+                </div>
+                <span class="selection-count">{{ bairrosSelecionados.length }} selecionado(s)</span>
+              </div>
+
+              <div class="options-box">
+                @if (carregandoBairros) {
+                  <div class="loading-state">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>Carregando bairros...</span>
+                  </div>
+                } @else if (bairrosFortaleza.length === 0) {
+                  <p class="empty-options">Não há bairros disponíveis para associação.</p>
+                } @else {
+                  <div class="options-grid">
+                    @for (bairro of bairrosFortaleza; track bairro.id) {
+                      <label class="option-item">
+                        <input
+                          type="checkbox"
+                          [checked]="bairroSelecionado(bairro.id)"
+                          (change)="toggleBairro(bairro)"
+                        />
+                        <span>{{ bairro.nome_bairro }}</span>
+                      </label>
+                    }
+                  </div>
+                }
+              </div>
+
+              @if (erroBairros) {
+                <small class="text-error">Selecione pelo menos um bairro para Fortaleza.</small>
+              }
+            </div>
+          }
+
+          <div class="editor-actions">
+            <button
+              type="button"
+              class="btn-cancel"
+              (click)="cancelarEdicao()"
+              [disabled]="salvando || carregandoCidades || carregandoBairros"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="btn-save" [disabled]="salvando || carregandoCidades || carregandoBairros">
+              @if (salvando) {
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Salvando...
+              } @else {
+                <i class="fa-solid fa-floppy-disk"></i>
+                Salvar alterações
+              }
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+  </div>
+</section>

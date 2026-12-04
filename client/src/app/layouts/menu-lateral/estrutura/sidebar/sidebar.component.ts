@@ -50,6 +50,7 @@ export class SidebarComponent implements OnInit {
       roles: [1, 2, 3],
       children: [
         { label: 'Gráficos', route: '/admin/dashboard' },
+        { label: 'Pólos', route: '/admin/verpolos' },
         { label: 'Tabela', route: '/controle' },
       ],
     },

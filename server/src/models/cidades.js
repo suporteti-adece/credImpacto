@@ -19,7 +19,8 @@ module.exports = (sequelize, DataTypes) => {
   }
   Cidades.init({
     nome_municipio: DataTypes.STRING,
-    cod_ibge: DataTypes.STRING
+    cod_ibge: DataTypes.STRING,
+    polo_id: DataTypes.INTEGER
   }, {
     sequelize,
     modelName: 'Cidades',

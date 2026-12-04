@@ -23,7 +23,8 @@
 }
 
 .admin-shell {
-  max-width: 1280px;
+  width: 100%;
+  max-width: 1680px;
 }
 
 .page-header {
@@ -75,8 +76,17 @@
 
 .toolbar {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 18px;
+}
+
+.export-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .filter-box {
@@ -119,16 +129,23 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 820px;
+  min-width: 900px;
+  table-layout: fixed;
 }
 
 th,
 td {
-  padding: 16px 14px;
+  padding: 11px 9px;
   border-bottom: 1px solid #edf1f4;
   text-align: left;
   vertical-align: middle;
-  font-size: clamp(0.875rem, 0.82rem + 0.18vw, 1rem);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+th:nth-child(8),
+td:nth-child(8) {
+  width: 19%;
 }
 
 th {
@@ -151,9 +168,9 @@ th {
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 6px;
+  gap: 4px;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 4px;
   border-radius: 8px;
   transition:
     background-color 0.2s ease,
@@ -217,8 +234,8 @@ tbody tr:hover {
 }
 
 .btn-small {
-  padding: 8px 14px;
-  font-size: 0.8rem;
+  padding: 6px 9px;
+  font-size: 0.75rem;
 }
 
 .btn-primary-custom {
@@ -638,7 +655,8 @@ textarea.form-control {
   }
 
   .toolbar {
-    justify-content: stretch;
+    align-items: stretch;
+    flex-direction: column-reverse;
   }
 
   .filter-box {
@@ -661,4 +679,33 @@ textarea.form-control {
   .modal-footer .btn {
     width: 100%;
   }
+}
+
+.actions-cell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.polo-modal-panel {
+  width: min(90vw, 560px);
+}
+
+.polo-modal-panel form > label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.polo-modal-agent {
+  margin: 0.35rem 0 0;
+  color: var(--text-light);
+}
+
+.polo-loading,
+.polo-empty-list {
+  padding: 0.8rem 0;
+  color: var(--text-light);
 }

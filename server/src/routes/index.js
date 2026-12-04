@@ -3,6 +3,7 @@ const questionario = require("./questionarioRoutes");
 const cadastro = require("./cadastroRoutes");
 const empresa = require("./empresaRoutes");
 const user = require("./userRoutes");
+const polo = require("./poloRoutes");
 
 module.exports = (app) => {
   app.use(
@@ -11,6 +12,7 @@ module.exports = (app) => {
     questionario,
     cadastro,
     empresa,
-    user
+    user,
+    polo
   );
 };

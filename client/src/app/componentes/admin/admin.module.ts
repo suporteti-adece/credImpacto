@@ -9,6 +9,7 @@ import { ViewAdminComponent } from './view-admin/view-admin.component';
 import { DiretivasModule } from '../../directives/diretivas.module';
 import { CadastroPoloComponent } from './cadastro-polo/cadastro-polo.component';
 import { DashboardAdminComponent } from './dashboard-admin/dashboard-admin.component';
+import { VerPolosComponent } from './ver-polos/ver-polos.component';
 
 
 @NgModule({
@@ -17,7 +18,8 @@ import { DashboardAdminComponent } from './dashboard-admin/dashboard-admin.compo
     CadastroAdminComponent,
     ViewAdminComponent,
     CadastroPoloComponent,
-    DashboardAdminComponent
+    DashboardAdminComponent,
+    VerPolosComponent
   ],
   imports: [
     CommonModule,

@@ -3,6 +3,8 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CadastroService } from '../../../services/cadastro.service';
 import { Cidade } from '../../../model/cidade.model';
 import { Perfil } from '../../../model/perfil.model';
+import { CadastroPoloService } from '../../../services/cadastro-polo.service';
+import { PoloComAssociacoes } from '../../../model/polo.model';
 
 @Component({
   selector: 'app-view-admin',
@@ -24,9 +26,18 @@ export class ViewAdminComponent implements OnInit {
   sortField = 'nome';
   sortDirection: 'asc' | 'desc' = 'asc';
   modalDetalhesAberto = false;
+  modalPoloAberto = false;
+  agentePoloSelecionado: any = null;
+  poloSelecionadoId: number | null = null;
+  polos: PoloComAssociacoes[] = [];
+  carregandoPolos = false;
+  polosCarregados = false;
+  salvandoPoloAgente = false;
+  mensagemPolo = '';
   carregando = false;
   salvando = false;
   mensagem = '';
+  exportandoPlanilha = false;
   buscandoCep = false;
   erroCep = '';
 
@@ -39,6 +50,7 @@ export class ViewAdminComponent implements OnInit {
 
   constructor(
     private cadastroService: CadastroService,
+    private cadastroPoloService: CadastroPoloService,
     private fb: FormBuilder,
   ) {
     this.agenteForm = this.fb.group({
@@ -68,6 +80,7 @@ export class ViewAdminComponent implements OnInit {
     this.carregarAgentes();
     this.loadCities();
     this.loadProfile();
+    this.carregarPolos();
   }
 
   // ============================================================
@@ -113,6 +126,88 @@ export class ViewAdminComponent implements OnInit {
     });
   }
 
+  carregarPolos(): void {
+    if (this.carregandoPolos || this.polosCarregados) {
+      return;
+    }
+
+    this.carregandoPolos = true;
+    this.cadastroPoloService.listarPolos().subscribe({
+      next: (polos) => {
+        this.polos = polos;
+        this.polosCarregados = true;
+        this.carregandoPolos = false;
+      },
+      error: (error) => {
+        console.error('Erro ao carregar polos:', error);
+        this.mensagemPolo = 'Não foi possível carregar os polos.';
+        this.carregandoPolos = false;
+      },
+    });
+  }
+
+  podeAtribuirPolo(agente: any): boolean {
+    return Number(agente.profile_id ?? agente.ass_agente_profile?.id) === 5;
+  }
+
+  abrirModalPolo(agente: any): void {
+    if (!this.podeAtribuirPolo(agente)) {
+      return;
+    }
+
+    this.agentePoloSelecionado = agente;
+    this.poloSelecionadoId =
+      agente.polo_id ?? agente.ass_agente_polo?.id ?? null;
+    this.mensagemPolo = '';
+    this.modalPoloAberto = true;
+    this.carregarPolos();
+  }
+
+  salvarPoloAgente(): void {
+    if (!this.agentePoloSelecionado || this.salvandoPoloAgente) {
+      return;
+    }
+
+    this.salvandoPoloAgente = true;
+    this.mensagemPolo = '';
+    this.cadastroPoloService
+      .atualizarPoloAgente(
+        this.agentePoloSelecionado.id,
+        this.poloSelecionadoId,
+      )
+      .subscribe({
+        next: (resposta) => {
+          this.agentePoloSelecionado.polo_id = this.poloSelecionadoId;
+          this.agentePoloSelecionado.ass_agente_polo =
+            this.polos.find((polo) => polo.id === this.poloSelecionadoId) ??
+            null;
+          this.salvandoPoloAgente = false;
+          this.modalPoloAberto = false;
+          this.carregarAgentes();
+          this.mensagem =
+            resposta.message || 'Polo do agente atualizado com sucesso.';
+        },
+        error: (error) => {
+          console.error('Erro ao atualizar polo do agente:', error);
+          this.mensagemPolo =
+            error.error?.message ||
+            'Não foi possível atualizar o polo do agente.';
+          this.salvandoPoloAgente = false;
+        },
+      });
+  }
+
+  fecharModalPolo(): void {
+    if (this.salvandoPoloAgente) {
+      return;
+    }
+
+    this.modalPoloAberto = false;
+    this.agentePoloSelecionado = null;
+    this.poloSelecionadoId = null;
+    this.mensagemPolo = '';
+  }
+
   // ============================================================
   // FILTRO
   // ============================================================
@@ -128,6 +223,7 @@ export class ViewAdminComponent implements OnInit {
       const regiao =
         agente.ass_agente_cidade?.ass_municipio_regiao?.nome ?? '';
       const perfil = agente.ass_agente_profile?.perfil ?? '';
+      const polo = agente.ass_agente_polo?.nome_polo ?? '';
       const status = agente.user_active ? 'ativo' : 'inativo';
 
       return (
@@ -138,6 +234,7 @@ export class ViewAdminComponent implements OnInit {
         cidade.toLowerCase().includes(termo) ||
         regiao.toLowerCase().includes(termo) ||
         perfil.toLowerCase().includes(termo) ||
+        polo.toLowerCase().includes(termo) ||
         status.includes(termo)
       );
     });
@@ -152,6 +249,44 @@ export class ViewAdminComponent implements OnInit {
     }
 
     this.atualizarPagina();
+  }
+
+  async exportarAgentes(tipo: 'todos' | 'filtrados'): Promise<void> {
+    const agentesParaExportar =
+      tipo === 'todos' ? this.agentes : this.agentesFiltradas;
+
+    if (agentesParaExportar.length === 0) {
+      return;
+    }
+
+    this.exportandoPlanilha = true;
+
+    try {
+      const XLSX = await import('xlsx');
+      const dados = agentesParaExportar.map((agente) => ({
+        ID: agente.id ?? '',
+        CPF: this.formatarCpf(agente.cpf),
+        'Responsável': agente.nome ?? '',
+        'E-mail': agente.email ?? '',
+        'Município': agente.ass_agente_cidade?.nome_municipio ?? '',
+        'Região': agente.ass_agente_cidade?.ass_municipio_regiao?.nome ?? '',
+        Perfil: agente.ass_agente_profile?.perfil ?? '',
+        Polo: agente.ass_agente_polo?.nome_polo ?? '',
+        Status: agente.user_active ? 'Ativo' : 'Inativo',
+      }));
+
+      const planilha = XLSX.utils.json_to_sheet(dados);
+      const arquivo = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(arquivo, planilha, 'Agentes');
+
+      const data = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(arquivo, `agentes_${tipo}_${data}.xlsx`);
+    } catch (error) {
+      console.error('Erro ao exportar planilha de agentes:', error);
+      this.mensagem = 'Não foi possível exportar a planilha de agentes.';
+    } finally {
+      this.exportandoPlanilha = false;
+    }
   }
 
   // ============================================================

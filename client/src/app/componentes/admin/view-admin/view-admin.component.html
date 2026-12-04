@@ -34,12 +34,38 @@
     <!-- FILTRO -->
     <div class="toolbar">
 
+      <div class="export-actions">
+        <button
+          type="button"
+          class="btn btn-primary-custom btn-small"
+          (click)="exportarAgentes('todos')"
+          [disabled]="agentes.length === 0 || exportandoPlanilha"
+        >
+          @if (exportandoPlanilha) {
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            Exportando...
+          } @else {
+            <i class="fa-solid fa-file-excel"></i>
+            Exportar todos
+          }
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-small"
+          (click)="exportarAgentes('filtrados')"
+          [disabled]="agentesFiltradas.length === 0 || exportandoPlanilha"
+        >
+          <i class="fa-solid fa-filter"></i>
+          Exportar filtrados
+        </button>
+      </div>
+
       <div class="filter-box">
 
         <i class="fa-solid fa-magnifying-glass"></i>
 
         <input type="text" [(ngModel)]="filtro" (ngModelChange)="aplicarFiltro()"
-          placeholder="Filtrar por CPF, responsável, e-mail, município ou perfil" aria-label="Filtrar agentes" />
+          placeholder="Filtrar por CPF, responsável, e-mail, município, perfil ou polo" aria-label="Filtrar agentes" />
 
       </div>
 
@@ -167,6 +193,11 @@
               </th>
 
 
+              <th>
+                Polo
+              </th>
+
+
               <!-- STATUS -->
               <th>
 
@@ -261,6 +292,12 @@
               </td>
 
 
+              <!-- POLO -->
+              <td>
+                {{ agente.ass_agente_polo?.nome_polo ?? '—' }}
+              </td>
+
+
               <!-- STATUS -->
               <td>
 
@@ -292,14 +329,28 @@
               <!-- AÇÕES -->
               <td>
 
-                <button type="button" class="btn btn-primary-custom btn-small" (click)="abrirAgente(agente.id)">
+                <div class="actions-cell">
+                  <button type="button" class="btn btn-primary-custom btn-small" (click)="abrirAgente(agente.id)">
 
-                  <i class="fa-solid fa-pen-to-square"></i>
+                    <i class="fa-solid fa-pen-to-square"></i>
 
-                  Editar
+                    Editar
 
-                </button>
+                  </button>
 
+                  @if (podeAtribuirPolo(agente)) {
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-small"
+                      (click)="abrirModalPolo(agente)"
+                      [disabled]="carregandoPolos || salvandoPoloAgente"
+                      [attr.aria-label]="(agente.polo_id ? 'Editar' : 'Atribuir') + ' polo de ' + agente.nome"
+                    >
+                      <i class="fa-solid fa-location-dot"></i>
+                      {{ agente.polo_id ? 'Editar polo' : 'Atribuir polo' }}
+                    </button>
+                  }
+                </div>
               </td>
 
             </tr>
@@ -308,7 +359,7 @@
 
             <tr>
 
-              <td colspan="7" class="empty-state">
+              <td colspan="8" class="empty-state">
 
                 <i class="fa-solid fa-user-slash"></i>
 
@@ -367,6 +418,93 @@
 
         </button>
 
+      </div>
+
+      }
+
+      <!-- MODAL ATRIBUIR POLO -->
+      @if (modalPoloAberto) {
+
+      <div class="modal-backdrop" (click)="fecharModalPolo()"></div>
+
+      <div
+        class="modal-panel polo-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="polo-modal-title"
+      >
+        <div class="modal-header">
+          <div>
+            <small>Administração</small>
+            <h2 id="polo-modal-title">Atribuir polo</h2>
+            <p class="polo-modal-agent">{{ agentePoloSelecionado?.nome }}</p>
+          </div>
+          <button
+            type="button"
+            class="close-button"
+            (click)="fecharModalPolo()"
+            aria-label="Fechar modal"
+            [disabled]="salvandoPoloAgente"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        @if (mensagemPolo) {
+          <div class="alert alert-danger" role="alert">{{ mensagemPolo }}</div>
+        }
+
+        <form (ngSubmit)="salvarPoloAgente()">
+          <label for="polo-agente-select">Polo do agente</label>
+
+          @if (carregandoPolos) {
+            <div class="polo-loading">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              Carregando polos...
+            </div>
+          } @else {
+            <select
+              id="polo-agente-select"
+              class="form-select"
+              [(ngModel)]="poloSelecionadoId"
+              name="poloSelecionadoId"
+              [disabled]="salvandoPoloAgente"
+            >
+              <option [ngValue]="null">Sem polo</option>
+              @for (polo of polos; track polo.id) {
+                <option [ngValue]="polo.id">{{ polo.nome_polo }}</option>
+              }
+            </select>
+
+            @if (polos.length === 0) {
+              <p class="polo-empty-list">Nenhum polo cadastrado.</p>
+            }
+          }
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-outline-primary"
+              (click)="fecharModalPolo()"
+              [disabled]="salvandoPoloAgente"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary-custom"
+              [disabled]="salvandoPoloAgente || carregandoPolos || !polosCarregados"
+            >
+              @if (salvandoPoloAgente) {
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Salvando...
+              } @else {
+                <i class="fa-solid fa-floppy-disk"></i>
+                Salvar polo
+              }
+            </button>
+          </div>
+        </form>
       </div>
 
       }

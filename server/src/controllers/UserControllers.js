@@ -16,6 +16,7 @@ class UserController {
 
       const dados = { ...req.body };
       dados.aceite_termos = false;
+      delete dados.polo_id;
 
       /*====================================================
       2 - VALIDAR SENHA
@@ -442,7 +443,15 @@ class UserController {
   static async pegarTodosAgentes(req, res) {
     try {
       const getAgentes = await database.Agente.findAll({
-        attributes: ["id", "nome", "cpf", "email", "user_active", "profile_id"],
+        attributes: [
+          "id",
+          "nome",
+          "cpf",
+          "email",
+          "user_active",
+          "profile_id",
+          "polo_id",
+        ],
         include: [
           {
             association: "ass_agente_cidade",
@@ -457,6 +466,10 @@ class UserController {
           {
             association: "ass_agente_profile",
             attributes: ["id", "perfil"],
+          },
+          {
+            association: "ass_agente_polo",
+            attributes: ["id", "nome_polo"],
           },
         ],
       });
@@ -481,6 +494,7 @@ class UserController {
           "telefone",
           "user_active",
           "profile_id",
+          "polo_id",
           "cep",
           "cidade",
           "bairro",
@@ -503,6 +517,10 @@ class UserController {
             association: "ass_agente_profile",
             attributes: ["id", "perfil"],
           },
+          {
+            association: "ass_agente_polo",
+            attributes: ["id", "nome_polo"],
+          },
         ],
       });
 
@@ -510,6 +528,67 @@ class UserController {
     } catch (error) {
       console.error(error);
       return res.status(500).json({ message: "Erro ao buscar agentes" });
+    }
+  }
+
+  static async atualizarPoloAgente(req, res) {
+    const agenteId = Number(req.params.id);
+    const poloIdRecebido = req.body?.polo_id;
+
+    if (!Number.isSafeInteger(agenteId) || agenteId <= 0) {
+      return res.status(400).json({ message: "Identificador de agente inválido." });
+    }
+
+    if (
+      poloIdRecebido !== null &&
+      (!Number.isSafeInteger(Number(poloIdRecebido)) ||
+        Number(poloIdRecebido) <= 0)
+    ) {
+      return res.status(400).json({ message: "Identificador de polo inválido." });
+    }
+
+    try {
+      const agente = await database.Agente.findByPk(agenteId, {
+        attributes: ["id", "profile_id"],
+      });
+
+      if (!agente) {
+        return res.status(404).json({ message: "Agente não encontrado." });
+      }
+
+      if (Number(agente.profile_id) !== 5) {
+        return res.status(403).json({
+          message: "Somente agentes de Território podem ser associados a um polo.",
+        });
+      }
+
+      const poloId = poloIdRecebido === null ? null : Number(poloIdRecebido);
+
+      if (poloId !== null) {
+        const polo = await database.Polo.findByPk(poloId, {
+          attributes: ["id"],
+        });
+
+        if (!polo) {
+          return res.status(404).json({ message: "Polo não encontrado." });
+        }
+      }
+
+      const [agentesAtualizados] = await database.Agente.update(
+        { polo_id: poloId },
+        { where: { id: agenteId, profile_id: 5 } },
+      );
+
+      if (agentesAtualizados !== 1) {
+        return res.status(409).json({
+          message: "Não foi possível atualizar a associação do agente.",
+        });
+      }
+
+      return res.status(200).json({ message: "Polo do agente atualizado com sucesso." });
+    } catch (error) {
+      console.error("Erro ao atualizar polo do agente:", error);
+      return res.status(500).json({ message: "Erro ao atualizar polo do agente." });
     }
   }
 
@@ -529,7 +608,21 @@ class UserController {
 
   static async atualizaUser(req, res) {
     const { id } = req.params;
-    const user = req.body;
+    const user = { ...req.body };
+
+    if (Object.hasOwn(user, "polo_id")) {
+      return res.status(400).json({
+        message: "Atualize a associação do polo pelo recurso específico do agente.",
+      });
+    }
+
+    if (
+      Object.hasOwn(user, "profile_id") &&
+      Number(user.profile_id) !== 5
+    ) {
+      user.polo_id = null;
+    }
+
     // console.log('user', user)
     try {
       await database.Agente.update(user, { where: { id: Number(id) } });
@@ -667,9 +760,22 @@ class UserController {
   }
 
   static async pegaBairros(req, res) {
+    const cidadeId = Number(req.query.cidadeId);
+    const poloId = Number(req.query.poloId);
+
+    if (!Number.isSafeInteger(cidadeId) || cidadeId <= 0) {
+      return res.status(400).json({ message: "Informe um município válido." });
+    }
+
     try {
-      const bairros = await database.Bairros.findAll({
-        where: { cidade: req.query.cidadeId },
+      const bairros = await database.Bairro.findAll({
+        where: {
+          cidade: cidadeId,
+          [Op.or]:
+            Number.isSafeInteger(poloId) && poloId > 0
+              ? [{ polo_id: null }, { polo_id: poloId }]
+              : [{ polo_id: null }],
+        },
         order: [["nome_bairro", "ASC"]],
         attributes: ["id", "nome_bairro"],
       });
