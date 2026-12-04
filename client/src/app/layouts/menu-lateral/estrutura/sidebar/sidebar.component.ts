@@ -20,7 +20,8 @@ export class SidebarComponent implements OnInit {
       roles: [1],
       children: [
         { label: 'Empresas', route: '/admin/admin', icon: 'fa-user' },
-        { label: 'Agentes', route: '/admin/viewadmin', icon: 'fa-building' }
+        { label: 'Agentes', route: '/admin/viewadmin', icon: 'fa-building' },
+        { label: 'Pólos', route: '/admin/verpolos' }
       ],
     },
     {
@@ -50,8 +51,7 @@ export class SidebarComponent implements OnInit {
       roles: [1, 2, 3],
       children: [
         { label: 'Gráficos', route: '/admin/dashboard' },
-        { label: 'Pólos', route: '/admin/verpolos' },
-        { label: 'Tabela', route: '/controle' },
+        // { label: 'Tabela', route: '/controle' },
       ],
     },
   ];
