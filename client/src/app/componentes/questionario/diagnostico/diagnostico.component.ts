@@ -19,7 +19,7 @@ export class DiagnosticoComponent implements OnInit {
   perguntas: Diagnostico[] = [];
   perguntasPagina: Diagnostico[] = [];
   paginaAtual = 1;
-  perguntasPorPagina = 8;
+  perguntasPorPagina = 6;
   totalPaginas = 2;
   pontuacao = 0;
   percentual = 0;
