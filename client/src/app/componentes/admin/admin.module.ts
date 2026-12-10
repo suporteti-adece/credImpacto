@@ -10,6 +10,9 @@ import { DiretivasModule } from '../../directives/diretivas.module';
 import { CadastroPoloComponent } from './cadastro-polo/cadastro-polo.component';
 import { DashboardAdminComponent } from './dashboard-admin/dashboard-admin.component';
 import { VerPolosComponent } from './ver-polos/ver-polos.component';
+import { ViewInterviewComponent } from './view-interview/view-interview.component';
+import { VirtualInterviewComponent } from './virtual-interview/virtual-interview.component';
+import { VisitaTecnicaComponent } from './visita-tecnica/visita-tecnica.component';
 
 
 @NgModule({
@@ -19,7 +22,10 @@ import { VerPolosComponent } from './ver-polos/ver-polos.component';
     ViewAdminComponent,
     CadastroPoloComponent,
     DashboardAdminComponent,
-    VerPolosComponent
+    VerPolosComponent,
+    ViewInterviewComponent,
+    VirtualInterviewComponent,
+    VisitaTecnicaComponent
   ],
   imports: [
     CommonModule,
