@@ -6,6 +6,9 @@ import { ViewAdminComponent } from './view-admin/view-admin.component';
 import { CadastroPoloComponent } from './cadastro-polo/cadastro-polo.component';
 import { DashboardAdminComponent } from './dashboard-admin/dashboard-admin.component';
 import { VerPolosComponent } from './ver-polos/ver-polos.component';
+import { ViewInterviewComponent } from './view-interview/view-interview.component';
+import { VirtualInterviewComponent } from './virtual-interview/virtual-interview.component';
+import { VisitaTecnicaComponent } from './visita-tecnica/visita-tecnica.component';
 
 const routes: Routes = [
   { path: 'admin', component: HomeAdminComponent },
@@ -14,6 +17,9 @@ const routes: Routes = [
   { path: 'cadastropolo', component: CadastroPoloComponent },
   { path: 'dashboard', component: DashboardAdminComponent },
   { path: 'verpolos', component: VerPolosComponent },
+  { path: 'entrevistas', component: ViewInterviewComponent },
+  { path: 'visitatecnica', component: VisitaTecnicaComponent },
+  { path: 'virtualentrevista', component: VirtualInterviewComponent },
 ];
 
 @NgModule({
