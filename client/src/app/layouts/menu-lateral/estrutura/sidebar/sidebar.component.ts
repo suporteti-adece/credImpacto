@@ -54,6 +54,15 @@ export class SidebarComponent implements OnInit {
         // { label: 'Tabela', route: '/controle' },
       ],
     },
+    {
+      label: 'Entrevistas',
+      icon: 'fa-clipboard-question',
+      roles: [1, 2, 3, 5],
+      children: [
+        { label: 'Ver Entrevistas', route: '/admin/entrevistas' },
+        // { label: 'Tabela', route: '/controle' },
+      ],
+    },
   ];
 
   constructor(

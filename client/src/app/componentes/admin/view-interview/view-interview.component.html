@@ -1,1 +1,134 @@
-<p>view-interview works!</p>
+<section class="admin-page">
+  <div class="container admin-shell">
+    <div class="page-header">
+      <div>
+        <small class="breadcrumb-custom">credimpacto > <strong>Entrevistas</strong></small>
+        <h1 class="titulo">Empresas</h1>
+      </div>
+      <div class="summary-card">
+        <span>Total</span>
+        <strong>{{ empresasFiltradas.length }}</strong>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="text"
+          [(ngModel)]="filtro"
+          (ngModelChange)="aplicarFiltro()"
+          placeholder="Filtrar por empresa, responsável, área, município ou região"
+          aria-label="Filtrar empresas por cidade ou região"
+        />
+      </div>
+    </div>
+
+    @if (mensagem) {
+      <div class="alert-box">{{ mensagem }}</div>
+    }
+
+    <div class="table-card">
+      @if (carregando) {
+        <div class="loading-state">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>Carregando empresas...</span>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('nome_empreendimento')">
+                    <span>Empresa</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('nome_empreendimento') }}"></i>
+                  </button>
+                </th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('nome_responsavel')">
+                    <span>Responsável</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('nome_responsavel') }}"></i>
+                  </button>
+                </th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('municipio')">
+                    <span>Município</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('municipio') }}"></i>
+                  </button>
+                </th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('regiao')">
+                    <span>Região</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('regiao') }}"></i>
+                  </button>
+                </th>
+                <th>Áreas</th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('status')">
+                    <span>Status</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('status') }}"></i>
+                  </button>
+                </th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (empresa of paginatedEmpresas; track empresa.id) {
+                <tr>
+                  <td>
+                    <div class="empresa-cell">
+                      <strong>{{ empresa.nome_empreendimento }}</strong>
+                      <span>{{ empresa.tipo_proponente }}</span>
+                    </div>
+                  </td>
+                  <td>{{ empresa.nome_responsavel }}</td>
+                  <td>{{ empresa.ass_cadastro_cidade?.nome_municipio ?? '—' }}</td>
+                  <td>{{ empresa.ass_cadastro_cidade?.ass_municipio_regiao?.nome ?? '—' }}</td>
+                  <td>{{ empresa.area_atuacao ?? '—' }}</td>
+                  <td>
+                    <span class="status-pill">
+                      {{ empresa.iniciativa_impacto ?? 'Sem status' }}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="btn btn-primary-custom btn-small" (click)="abrirEmpresa(empresa.id)">
+                      Ver detalhes
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="empty-state">Nenhuma empresa encontrada.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" aria-label="Paginação de empresas">
+          <button type="button" class="btn btn-outline-primary btn-small" (click)="mudarPagina(currentPage - 1)" [disabled]="currentPage === 1">
+            Anterior
+          </button>
+
+          <div class="page-numbers">
+            @for (page of paginas; track page) {
+              <button
+                type="button"
+                class="page-number"
+                [class.active]="page === currentPage"
+                (click)="mudarPagina(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          </div>
+
+          <button type="button" class="btn btn-outline-primary btn-small" (click)="mudarPagina(currentPage + 1)" [disabled]="currentPage === totalPages">
+            Próxima
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>
