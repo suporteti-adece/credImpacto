@@ -33,18 +33,23 @@ export class SidebarComponent implements OnInit {
         { label: 'Cadastro Polo', route: '/admin/cadastropolo', icon: 'fa-paw' },
       ],
     },
-    // {
-    //   label: 'Operacional',
-    //   icon: 'fa-cogs',
-    //   roles: [1, 2, 3],
-    //   children: [
-    //     { label: 'Lotes', route: '/cadastrolotes' },
-    //     { label: 'Movimentação', route: '/movimentacao' },
-    //     { label: 'Consumo de Ração', route: '/consumoracao' },
-    //     { label: 'Aplicação de Vacinas', route: '/aplicacaovacina' },
-    //     { label: 'Custos', route: '/custos' },
-    //   ],
-    // },
+    {
+      label: 'Operacional',
+      icon: 'fa-cogs',
+      roles: [1, 2, 3],
+      children: [
+        { label: 'Atribuição de agentes', route: '/admin/atribuicao' },
+      ],
+    },
+    {
+      label: 'Entrevistas',
+      icon: 'fa-clipboard-question',
+      roles: [1, 2, 3, 5],
+      children: [
+        { label: 'Ver entrevistas', route: '/admin/entrevistas' },
+        // { label: 'Tabela', route: '/controle' },
+      ],
+    },
     {
       label: 'Dashboard',
       icon: 'fa-chart-simple',
@@ -54,15 +59,7 @@ export class SidebarComponent implements OnInit {
         // { label: 'Tabela', route: '/controle' },
       ],
     },
-    {
-      label: 'Entrevistas',
-      icon: 'fa-clipboard-question',
-      roles: [1, 2, 3, 5],
-      children: [
-        { label: 'Ver Entrevistas', route: '/admin/entrevistas' },
-        // { label: 'Tabela', route: '/controle' },
-      ],
-    },
+
   ];
 
   constructor(

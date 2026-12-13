@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CadastroService } from '../../../services/cadastro.service';
-import { CadastroPoloService } from '../../../services/cadastro-polo.service';
+import { CadastroPoloService } from '../../../services/operacional.service';
 import { Polo } from '../../../model/polo.model';
 
 @Component({

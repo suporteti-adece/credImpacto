@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CadastroService } from '../../../services/cadastro.service';
 import { Cidade } from '../../../model/cidade.model';
 import { Perfil } from '../../../model/perfil.model';
-import { CadastroPoloService } from '../../../services/cadastro-polo.service';
+import { CadastroPoloService } from '../../../services/operacional.service';
 import { PoloComAssociacoes } from '../../../model/polo.model';
 
 @Component({

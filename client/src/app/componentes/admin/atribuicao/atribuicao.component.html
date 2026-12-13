@@ -1,0 +1,207 @@
+<section class="admin-page">
+  <div class="container admin-shell">
+    <div class="page-header">
+      <div>
+        <small class="breadcrumb-custom">credimpacto &gt; <strong>Operacional</strong></small>
+        <h1 class="titulo">Acompanhamento de empresas</h1>
+      </div>
+
+      <div class="summary-cards">
+        <div class="summary-card">
+          <span>Empresas cadastradas</span>
+          <strong>{{ empresas.length }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Em acompanhamento</span>
+          <strong>{{ empresasAcompanhadas }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Agentes envolvidos</span>
+          <strong>{{ totalAgentesEnvolvidos }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="text"
+          [(ngModel)]="filtro"
+          (ngModelChange)="aplicarFiltro()"
+          placeholder="Filtrar por empresa, responsável, município, região ou agente"
+          aria-label="Filtrar empresas e agentes"
+        />
+      </div>
+    </div>
+
+    @if (mensagem) {
+      <div class="alert-box" [class.alert-error]="tipoMensagem === 'erro'" role="status">
+        <i class="fa-solid" [class.fa-circle-check]="tipoMensagem === 'sucesso'" [class.fa-circle-exclamation]="tipoMensagem === 'erro'"></i>
+        <span>{{ mensagem }}</span>
+      </div>
+    }
+
+    <div class="table-card">
+      @if (carregando) {
+        <div class="loading-state">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>Carregando empresas e agentes...</span>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('nome_empreendimento')">
+                    <span>Empresa</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('nome_empreendimento') }}"></i>
+                  </button>
+                </th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('nome_responsavel')">
+                    <span>Responsável</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('nome_responsavel') }}"></i>
+                  </button>
+                </th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('municipio')">
+                    <span>Município</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('municipio') }}"></i>
+                  </button>
+                </th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('agente')">
+                    <span>Agente atual</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('agente') }}"></i>
+                  </button>
+                </th>
+                <th>
+                  <button type="button" class="sort-button" (click)="ordenarPor('historico')">
+                    <span>Agentes no histórico</span>
+                    <i class="fa-solid {{ getOrdenacaoIcone('historico') }}"></i>
+                  </button>
+                </th>
+                <th>Atribuir ou trocar agente</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (empresa of paginatedEmpresas; track empresa.id) {
+                <tr>
+                  <td>
+                    <div class="empresa-cell">
+                      <strong>{{ empresa.nome_empreendimento || 'Empresa sem nome' }}</strong>
+                      <span>{{ empresa.tipo_proponente || '—' }}</span>
+                    </div>
+                  </td>
+                  <td>{{ empresa.nome_responsavel || '—' }}</td>
+                  <td>{{ empresa.ass_cadastro_cidade?.nome_municipio || '—' }}</td>
+                  <td>
+                    @if (obterAtribuicaoAtiva(empresa); as atribuicao) {
+                      <span class="status-pill status-active agent-current-label">
+                        <strong>{{ atribuicao.ass_atribuicao_agente.nome }}</strong>
+                      </span>
+                    } @else {
+                      <span class="status-pill status-unassigned">Sem agente</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="history-count">
+                      {{ obterAgentesHistoricos(empresa).length }}
+                      {{ obterAgentesHistoricos(empresa).length === 1 ? 'agente' : 'agentes' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="assignment-cell">
+                      <div class="assignment-actions">
+                        <select
+                          class="form-select assignment-select"
+                          [(ngModel)]="empresa.agenteSelecionadoId"
+                          [ngModelOptions]="{ standalone: true }"
+                          [name]="'agente-' + empresa.id"
+                          [disabled]="salvandoEmpresaId !== null || obterAgentesDaRegiao(empresa).length === 0"
+                          [attr.aria-label]="'Agente responsável por ' + empresa.nome_empreendimento"
+                        >
+                          <option [ngValue]="null">Selecione um agente</option>
+                          @for (agente of obterAgentesDaRegiao(empresa); track agente.id) {
+                            <option [ngValue]="agente.id">
+                              {{ agente.nome }} — {{ agente.ass_agente_cidade?.nome_municipio }}
+                              ({{ contarEmpresasDoAgente(agente.id) }} empresas)
+                            </option>
+                          }
+                        </select>
+                        <button
+                          type="button"
+                          class="btn btn-small"
+                          [class.btn-primary-custom]="!obterAtribuicaoAtiva(empresa)"
+                          [class.btn-change-custom]="!!obterAtribuicaoAtiva(empresa)"
+                          (click)="salvarAtribuicao(empresa)"
+                          [disabled]="
+                            salvandoEmpresaId !== null ||
+                            empresa.agenteSelecionadoId === null ||
+                            empresa.agenteSelecionadoId === obterAtribuicaoAtiva(empresa)?.agente_id
+                          "
+                        >
+                          @if (salvandoEmpresaId === empresa.id) {
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            Salvando...
+                          } @else if (obterAtribuicaoAtiva(empresa)) {
+                            Trocar
+                          } @else {
+                            Atribuir
+                          }
+                        </button>
+                      </div>
+                      @if (obterAgentesDaRegiao(empresa).length === 0) {
+                        <small class="assignment-hint">
+                          Nenhum agente de perfil 5 cadastrado na região
+                          {{ empresa.ass_cadastro_cidade?.ass_municipio_regiao?.nome || 'da empresa' }}.
+                        </small>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="empty-state">Nenhuma empresa encontrada.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" aria-label="Paginação de empresas">
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-small"
+            (click)="mudarPagina(currentPage - 1)"
+            [disabled]="currentPage === 1"
+          >
+            Anterior
+          </button>
+          <div class="page-numbers">
+            @for (page of paginas; track page) {
+              <button
+                type="button"
+                class="page-number"
+                [class.active]="page === currentPage"
+                (click)="mudarPagina(page)"
+              >
+                {{ page }}
+              </button>
+            }
+          </div>
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-small"
+            (click)="mudarPagina(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+          >
+            Próxima
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>

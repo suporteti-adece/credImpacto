@@ -1,6 +1,6 @@
 const { Router } = require('express')
 const UserController = require('../controllers/UserControllers')
-const PoloControllers = require('../controllers/PoloControllers')
+const OperacionalControllers = require('../controllers/OperacionalControllers')
 var auth = require('../service/AutenticaService')
 var checkRole = require('../service/checkRole')
 
@@ -26,6 +26,6 @@ router.delete('/user/:id', auth.authenticatedUser, checkRole.checkRole([1]), Use
 router.post('/newPin', UserController.gerarPin)
 
 router.get("/pegarbairros", UserController.pegaBairros);
-router.post("/cadastrarpolo", PoloControllers.cadastraPolo);
+router.post("/cadastrarpolo", OperacionalControllers.cadastraPolo);
 
 module.exports = router

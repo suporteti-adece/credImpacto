@@ -13,6 +13,7 @@ import { VerPolosComponent } from './ver-polos/ver-polos.component';
 import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { VirtualInterviewComponent } from './virtual-interview/virtual-interview.component';
 import { VisitaTecnicaComponent } from './visita-tecnica/visita-tecnica.component';
+import { AtribuicaoComponent } from './atribuicao/atribuicao.component';
 
 
 @NgModule({
@@ -25,7 +26,8 @@ import { VisitaTecnicaComponent } from './visita-tecnica/visita-tecnica.componen
     VerPolosComponent,
     ViewInterviewComponent,
     VirtualInterviewComponent,
-    VisitaTecnicaComponent
+    VisitaTecnicaComponent,
+    AtribuicaoComponent
   ],
   imports: [
     CommonModule,

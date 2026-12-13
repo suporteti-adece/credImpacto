@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { VerPolosComponent } from './ver-polos.component';
-import { CadastroPoloService } from '../../../services/cadastro-polo.service';
+import { CadastroPoloService } from '../../../services/operacional.service';
 import { CadastroService } from '../../../services/cadastro.service';
 import { ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';

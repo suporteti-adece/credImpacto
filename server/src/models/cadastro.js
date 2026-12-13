@@ -13,7 +13,7 @@ module.exports = (sequelize, DataTypes) => {
       Cadastro.belongsTo(models.Cidades, { foreignKey: 'cidade', as: 'ass_cadastro_cidade' })
       Cadastro.belongsTo(models.Profile, { foreignKey: 'profile_id', as: 'ass_cadastro_profile' });
       Cadastro.hasMany(models.Anexo, { foreignKey: 'cadastro_id', as: 'ass_cadastro_anexo' });
-      
+      Cadastro.hasMany(models.Atribuicao, { foreignKey: 'cadastro_id', as: 'ass_cadastro_atribuicao' });
     }
   }
   Cadastro.init({

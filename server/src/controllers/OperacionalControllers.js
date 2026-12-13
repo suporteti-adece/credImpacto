@@ -1,7 +1,154 @@
 const database = require('../models');
 const { Op } = require('sequelize');
 
-class PoloControllers {
+class OperacionalControllers {
+    static async listarAtribuicoes(req, res) {
+        try {
+            const empresas = await database.Cadastro.findAll({
+                where: { linha_credito: 'CredImpacto' },
+                attributes: [
+                    'id',
+                    'tipo_proponente',
+                    'nome_responsavel',
+                    'nome_empreendimento',
+                    'iniciativa_impacto',
+                ],
+                include: [
+                    {
+                        association: 'ass_cadastro_cidade',
+                        attributes: ['id', 'nome_municipio'],
+                        include: [
+                            {
+                                association: 'ass_municipio_regiao',
+                                attributes: ['id', 'nome'],
+                            },
+                        ],
+                    },
+                    {
+                        association: 'ass_cadastro_atribuicao',
+                        attributes: ['id', 'agente_id', 'status', 'createdAt'],
+                        include: [
+                            {
+                                association: 'ass_atribuicao_agente',
+                                attributes: ['id', 'nome'],
+                                include: [
+                                    {
+                                        association: 'ass_agente_cidade',
+                                        attributes: ['id', 'nome_municipio'],
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+                order: [
+                    ['nome_empreendimento', 'ASC'],
+                    [
+                        { model: database.Atribuicao, as: 'ass_cadastro_atribuicao' },
+                        'createdAt',
+                        'DESC',
+                    ],
+                ],
+            });
+
+            return res.status(200).json(empresas);
+        } catch (error) {
+            console.error('Erro ao listar atribuições:', error);
+            return res.status(500).json({ message: 'Erro ao carregar atribuições.' });
+        }
+    }
+
+    static async atribuirAgente(req, res) {
+        const cadastroId = Number(req.params.cadastroId);
+        const agenteId = Number(req.body?.agente_id);
+
+        if (!Number.isSafeInteger(cadastroId) || cadastroId <= 0 ||
+            !Number.isSafeInteger(agenteId) || agenteId <= 0) {
+            return res.status(400).json({ message: 'Empresa ou agente inválido.' });
+        }
+
+        let transaction;
+
+        try {
+            transaction = await database.sequelize.transaction();
+
+            const empresa = await database.Cadastro.findOne({
+                where: { id: cadastroId, linha_credito: 'CredImpacto' },
+                transaction,
+                lock: transaction.LOCK.UPDATE,
+            });
+
+            if (!empresa) {
+                await transaction.rollback();
+                return res.status(404).json({ message: 'Empresa não encontrada.' });
+            }
+
+            const agente = await database.Agente.findByPk(agenteId, { transaction });
+
+            if (!agente) {
+                await transaction.rollback();
+                return res.status(404).json({ message: 'Agente não encontrado.' });
+            }
+
+            if (Number(agente.profile_id) !== 5) {
+                await transaction.rollback();
+                return res.status(409).json({
+                    message: 'Somente agentes com perfil 5 podem ser atribuídos.',
+                });
+            }
+
+            const cidadeEmpresa = await database.Cidades.findByPk(empresa.cidade, {
+                attributes: ['id', 'regiao_id'],
+                transaction,
+            });
+            const cidadeAgente = await database.Cidades.findByPk(agente.cidade, {
+                attributes: ['id', 'regiao_id'],
+                transaction,
+            });
+
+            if (
+                !cidadeEmpresa ||
+                !cidadeAgente ||
+                Number(cidadeEmpresa.regiao_id) !== Number(cidadeAgente.regiao_id)
+            ) {
+                await transaction.rollback();
+                return res.status(409).json({
+                    message: 'O agente selecionado deve pertencer à mesma região da empresa.',
+                });
+            }
+
+            const atribuicaoAtual = await database.Atribuicao.findOne({
+                where: { cadastro_id: cadastroId, status: true },
+                transaction,
+                lock: transaction.LOCK.UPDATE,
+            });
+
+            if (Number(atribuicaoAtual?.agente_id) === agenteId) {
+                await transaction.commit();
+                return res.status(200).json({ message: 'Este agente já acompanha a empresa.' });
+            }
+
+            await database.Atribuicao.update(
+                { status: false },
+                { where: { cadastro_id: cadastroId, status: true }, transaction },
+            );
+            await database.Atribuicao.create(
+                { cadastro_id: cadastroId, agente_id: agenteId, status: true },
+                { transaction },
+            );
+
+            await transaction.commit();
+            return res.status(200).json({ message: 'Agente atribuído à empresa com sucesso.' });
+        } catch (error) {
+            if (transaction && !transaction.finished) {
+                await transaction.rollback();
+            }
+
+            console.error('Erro ao atribuir agente:', error);
+            return res.status(500).json({ message: 'Erro ao atribuir agente à empresa.' });
+        }
+    }
+
     static async listarPolos(req, res) {
         try {
             const polos = await database.Polo.findAll({
@@ -406,4 +553,4 @@ class PoloControllers {
     }
 }
 
-module.exports = PoloControllers;
+module.exports = OperacionalControllers;

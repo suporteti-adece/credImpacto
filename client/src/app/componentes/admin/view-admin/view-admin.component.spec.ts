@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ViewAdminComponent } from './view-admin.component';
 import { CadastroService } from '../../../services/cadastro.service';
-import { CadastroPoloService } from '../../../services/cadastro-polo.service';
+import { CadastroPoloService } from '../../../services/operacional.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 

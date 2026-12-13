@@ -9,6 +9,7 @@ import { VerPolosComponent } from './ver-polos/ver-polos.component';
 import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { VirtualInterviewComponent } from './virtual-interview/virtual-interview.component';
 import { VisitaTecnicaComponent } from './visita-tecnica/visita-tecnica.component';
+import { AtribuicaoComponent } from './atribuicao/atribuicao.component';
 
 const routes: Routes = [
   { path: 'admin', component: HomeAdminComponent },
@@ -17,6 +18,7 @@ const routes: Routes = [
   { path: 'cadastropolo', component: CadastroPoloComponent },
   { path: 'dashboard', component: DashboardAdminComponent },
   { path: 'verpolos', component: VerPolosComponent },
+  { path: 'atribuicao', component: AtribuicaoComponent },
   { path: 'entrevistas', component: ViewInterviewComponent },
   { path: 'visitatecnica', component: VisitaTecnicaComponent },
   { path: 'virtualentrevista', component: VirtualInterviewComponent },
