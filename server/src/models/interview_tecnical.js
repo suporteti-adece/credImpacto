@@ -1,0 +1,121 @@
+'use strict';
+const {
+  Model
+} = require('sequelize');
+module.exports = (sequelize, DataTypes) => {
+  class Interview_tecnical extends Model {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    static associate(models) {
+      Interview_tecnical.belongsTo(models.Cadastro, { foreignKey: 'cadastro_id', as: 'ass_interview_tecnical_cadastro' });
+      Interview_tecnical.belongsTo(models.Agente, { foreignKey: 'agente_id', as: 'ass_interview_tecnical_agente' });
+      Interview_tecnical.hasOne(models.Entrevista, { foreignKey: 'interview_tecnical_id', as: 'ass_interview_tecnical_entrevista' });
+    }
+  }
+  Interview_tecnical.init({
+    cadastro_id: DataTypes.INTEGER,
+    agente_id: DataTypes.INTEGER,
+    interview_virtual_id: DataTypes.INTEGER,
+    data_visita: DataTypes.DATEONLY,
+    horario_visita: DataTypes.TIME,
+    local_visitado: DataTypes.STRING,
+    responsavel_entrevistado: DataTypes.STRING,
+    funcao_entrevistado: DataTypes.STRING,
+    lacunas_observadas: DataTypes.TEXT,
+    operacao_observada: DataTypes.TEXT,
+    estrutura_observada: DataTypes.TEXT,
+    gargalos_observados: DataTypes.TEXT,
+    relacao_impacto: DataTypes.TEXT,
+    impacto_produto: DataTypes.BOOLEAN,
+    impacto_publico: DataTypes.BOOLEAN,
+    impacto_operacao: DataTypes.BOOLEAN,
+    impacto_cadeia_valor: DataTypes.BOOLEAN,
+    impacto_nao_identificado: DataTypes.BOOLEAN,
+    necessidade_credito: DataTypes.DECIMAL(15, 2),
+    valor_parcela_declarada: DataTypes.DECIMAL(15, 2),
+    aplicacao_credito: DataTypes.TEXT,
+    finalidade_credito: DataTypes.TEXT,
+    plano_aplicacao: DataTypes.JSONB,
+    total_plano_aplicacao: DataTypes.DECIMAL(15, 2),
+    mudanca_esperada: DataTypes.TEXT,
+    receitas_operacionais: DataTypes.DECIMAL(15, 2),
+    custo_mercadorias: DataTypes.DECIMAL(15, 2),
+    custo_insumos: DataTypes.DECIMAL(15, 2),
+    custo_outros_insumos: DataTypes.DECIMAL(15, 2),
+    total_custo_vendas: DataTypes.DECIMAL(15, 2),
+    lucro_bruto: DataTypes.DECIMAL(15, 2),
+    despesa_pessoal: DataTypes.DECIMAL(15, 2),
+    despesa_transporte: DataTypes.DECIMAL(15, 2),
+    despesa_agua_luz: DataTypes.DECIMAL(15, 2),
+    despesa_celular: DataTypes.DECIMAL(15, 2),
+    despesa_impostos: DataTypes.DECIMAL(15, 2),
+    despesa_aluguel: DataTypes.DECIMAL(15, 2),
+    despesa_emprestimos: DataTypes.DECIMAL(15, 2),
+    despesa_outros: DataTypes.DECIMAL(15, 2),
+    total_despesas_operacionais: DataTypes.DECIMAL(15, 2),
+    parcelas_dividas: DataTypes.DECIMAL(15, 2),
+    lucro_liquido: DataTypes.DECIMAL(15, 2),
+    pro_labore: DataTypes.DECIMAL(15, 2),
+    disponibilidade_liquida: DataTypes.DECIMAL(15, 2),
+    capacidade_pagamento_mensal: DataTypes.DECIMAL(15, 2),
+    caixa_bancos: DataTypes.DECIMAL(15, 2),
+    contas_receber: DataTypes.DECIMAL(15, 2),
+    estoques: DataTypes.DECIMAL(15, 2),
+    maquinas_equipamentos: DataTypes.DECIMAL(15, 2),
+    moveis_utensilios: DataTypes.DECIMAL(15, 2),
+    imoveis: DataTypes.DECIMAL(15, 2),
+    veiculos: DataTypes.DECIMAL(15, 2),
+    outros_ativos: DataTypes.DECIMAL(15, 2),
+    total_ativo: DataTypes.DECIMAL(15, 2),
+    fornecedores: DataTypes.DECIMAL(15, 2),
+    emprestimos_curto_prazo: DataTypes.DECIMAL(15, 2),
+    obrigacoes_trabalhistas: DataTypes.DECIMAL(15, 2),
+    dividas_longo_prazo: DataTypes.DECIMAL(15, 2),
+    passivo_exigivel: DataTypes.DECIMAL(15, 2),
+    patrimonio_liquido: DataTypes.DECIMAL(15, 2),
+    capital_social: DataTypes.DECIMAL(15, 2),
+    lucros_acumulados: DataTypes.DECIMAL(15, 2),
+    total_passivo: DataTypes.DECIMAL(15, 2),
+    registros_evidencias: DataTypes.JSONB,
+    risco_serasa_empresa: DataTypes.INTEGER,
+    risco_spc_socios: DataTypes.INTEGER,
+    risco_transparencia: DataTypes.INTEGER,
+    risco_organizacao: DataTypes.INTEGER,
+    risco_potencial_empreendedor: DataTypes.INTEGER,
+    risco_estrutura_patrimonial: DataTypes.INTEGER,
+    risco_dividas: DataTypes.INTEGER,
+    risco_outras_rendas: DataTypes.INTEGER,
+    risco_contratos_parcerias: DataTypes.INTEGER,
+    risco_ambiente_externo: DataTypes.INTEGER,
+    risco_ambiente_interno: DataTypes.INTEGER,
+    risco_impressao_agente: DataTypes.INTEGER,
+    pontuacao_total: DataTypes.INTEGER,
+    pontuacao_media: DataTypes.DECIMAL(5, 2),
+    faixa_risco: DataTypes.INTEGER,
+    percentual_comprometimento: DataTypes.DECIMAL(5, 2),
+    parecer_negocio: DataTypes.TEXT,
+    parecer_impacto: DataTypes.TEXT,
+    intencionalidade_impacto: DataTypes.INTEGER,
+    conexao_impacto: DataTypes.INTEGER,
+    clareza_impacto: DataTypes.INTEGER,
+    mensuracao_impacto: DataTypes.INTEGER,
+    parcela_maxima: DataTypes.DECIMAL(15, 2),
+    proposta_solicitada: DataTypes.JSONB,
+    proposta_ajustada: DataTypes.JSONB,
+    proposta_agente: DataTypes.JSONB,
+    proposta_comite: DataTypes.JSONB,
+    parecer_agente: DataTypes.TEXT,
+    parecer_comite: DataTypes.TEXT,
+    justificativa_negativa: DataTypes.TEXT,
+    assinaturas: DataTypes.JSONB,
+    status_parecer: DataTypes.INTEGER
+  }, {
+    sequelize,
+    modelName: 'Interview_tecnical',
+    tableName: 'Interview_tecnicals',
+  });
+  return Interview_tecnical;
+};

@@ -13,7 +13,8 @@ module.exports = (sequelize, DataTypes) => {
       Agente.belongsTo(models.Cidades, { foreignKey: 'cidade', as: 'ass_agente_cidade' });
       Agente.belongsTo(models.Polo, { foreignKey: 'polo_id', as: 'ass_agente_polo' });
       Agente.belongsTo(models.Profile, { foreignKey: 'profile_id', as: 'ass_agente_profile' });
-      Agente.hasMany(models.Atribuicao, { foreignKey: 'agente_id', as: 'ass_agente_atribuicao' });
+      Agente.hasOne(models.Interview_virtual, { foreignKey: 'agente_id', as: 'ass_agente_interview_virtual' });
+      Agente.hasOne(models.Interview_tecnical, { foreignKey: 'agente_id', as: 'ass_agente_interview_tecnical' });
     }
   }
   Agente.init({

@@ -2,12 +2,22 @@
   <div class="container admin-shell">
     <div class="page-header">
       <div>
-        <small class="breadcrumb-custom">credimpacto > <strong>Entrevistas</strong></small>
-        <h1 class="titulo">Empresas</h1>
+        <small class="breadcrumb-custom">credimpacto &gt; <strong>Entrevistas</strong></small>
+        <h1 class="titulo">Acompanhamento de entrevistas</h1>
       </div>
-      <div class="summary-card">
-        <span>Total</span>
-        <strong>{{ empresasFiltradas.length }}</strong>
+      <div class="summary-cards">
+        <div class="summary-card">
+          <span>Empresas</span>
+          <strong>{{ empresas.length }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Entrevistas virtuais concluídas</span>
+          <strong>{{ entrevistasVirtuaisConcluidas }}</strong>
+        </div>
+        <div class="summary-card">
+          <span>Visitas técnicas concluídas</span>
+          <strong>{{ visitasTecnicasConcluidas }}</strong>
+        </div>
       </div>
     </div>
 
@@ -18,59 +28,34 @@
           type="text"
           [(ngModel)]="filtro"
           (ngModelChange)="aplicarFiltro()"
-          placeholder="Filtrar por empresa, responsável, área, município ou região"
-          aria-label="Filtrar empresas por cidade ou região"
+          placeholder="Filtrar por empresa, responsável, município, região ou agente"
+          aria-label="Filtrar empresas e agentes"
         />
       </div>
     </div>
 
     @if (mensagem) {
-      <div class="alert-box">{{ mensagem }}</div>
+      <div class="alert-box" [class.alert-error]="tipoMensagem === 'erro'" [class.alert-success]="tipoMensagem === 'sucesso'" role="status">
+        {{ mensagem }}
+      </div>
     }
 
     <div class="table-card">
       @if (carregando) {
         <div class="loading-state">
           <i class="fa-solid fa-spinner fa-spin"></i>
-          <span>Carregando empresas...</span>
+          <span>Carregando empresas e entrevistas...</span>
         </div>
       } @else {
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th>
-                  <button type="button" class="sort-button" (click)="ordenarPor('nome_empreendimento')">
-                    <span>Empresa</span>
-                    <i class="fa-solid {{ getOrdenacaoIcone('nome_empreendimento') }}"></i>
-                  </button>
-                </th>
-                <th>
-                  <button type="button" class="sort-button" (click)="ordenarPor('nome_responsavel')">
-                    <span>Responsável</span>
-                    <i class="fa-solid {{ getOrdenacaoIcone('nome_responsavel') }}"></i>
-                  </button>
-                </th>
-                <th>
-                  <button type="button" class="sort-button" (click)="ordenarPor('municipio')">
-                    <span>Município</span>
-                    <i class="fa-solid {{ getOrdenacaoIcone('municipio') }}"></i>
-                  </button>
-                </th>
-                <th>
-                  <button type="button" class="sort-button" (click)="ordenarPor('regiao')">
-                    <span>Região</span>
-                    <i class="fa-solid {{ getOrdenacaoIcone('regiao') }}"></i>
-                  </button>
-                </th>
-                <th>Áreas</th>
-                <th>
-                  <button type="button" class="sort-button" (click)="ordenarPor('status')">
-                    <span>Status</span>
-                    <i class="fa-solid {{ getOrdenacaoIcone('status') }}"></i>
-                  </button>
-                </th>
-                <th>Ações</th>
+                <th>Empresa</th>
+                <th>Município / região</th>
+                <th>Agente responsável</th>
+                <th>Entrevista virtual</th>
+                <th>Visita técnica e parecer</th>
               </tr>
             </thead>
             <tbody>
@@ -78,28 +63,62 @@
                 <tr>
                   <td>
                     <div class="empresa-cell">
-                      <strong>{{ empresa.nome_empreendimento }}</strong>
-                      <span>{{ empresa.tipo_proponente }}</span>
+                      <strong>{{ empresa.nome_empreendimento || 'Empresa sem nome' }}</strong>
+                      <span>{{ empresa.nome_responsavel || '—' }} · {{ empresa.cnpj || 'CNPJ não informado' }}</span>
                     </div>
                   </td>
-                  <td>{{ empresa.nome_responsavel }}</td>
-                  <td>{{ empresa.ass_cadastro_cidade?.nome_municipio ?? '—' }}</td>
-                  <td>{{ empresa.ass_cadastro_cidade?.ass_municipio_regiao?.nome ?? '—' }}</td>
-                  <td>{{ empresa.area_atuacao ?? '—' }}</td>
                   <td>
-                    <span class="status-pill">
-                      {{ empresa.iniciativa_impacto ?? 'Sem status' }}
-                    </span>
+                    {{ empresa.ass_cadastro_cidade?.nome_municipio || '—' }}
+                    <small class="secondary-line">{{ empresa.ass_cadastro_cidade?.ass_municipio_regiao?.nome || 'Região não informada' }}</small>
                   </td>
                   <td>
-                    <button class="btn btn-primary-custom btn-small" (click)="abrirEmpresa(empresa.id)">
-                      Ver detalhes
-                    </button>
+                    @if (agenteAtual(empresa); as agente) {
+                      <strong>{{ agente.nome }}</strong>
+                      <small class="secondary-line">{{ agente.ass_agente_cidade?.nome_municipio || '' }}</small>
+                    } @else {
+                      <span class="status-pill status-unassigned">Sem agente atribuído</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="status-pill" [class.status-done]="entrevistaVirtualConcluida(empresa)">
+                      {{ entrevistaVirtualConcluida(empresa) ? 'Concluída' : 'Pendente' }}
+                    </span>
+                    @if (podeResponder || entrevistaVirtualConcluida(empresa)) {
+                      <a
+                        class="btn btn-small"
+                        [class.btn-primary-custom]="podeResponder && !entrevistaVirtualConcluida(empresa)"
+                        [class.btn-outline-primary]="!podeResponder || entrevistaVirtualConcluida(empresa)"
+                        [routerLink]="['/admin/virtualentrevista', empresa.id]"
+                      >
+                        {{ podeResponder ? (entrevistaVirtualConcluida(empresa) ? 'Abrir / editar' : 'Preencher') : 'Ver / exportar PDF' }}
+                      </a>
+                    } @else {
+                      <small class="secondary-line">Aguardando o agente vinculado</small>
+                    }
+                  </td>
+                  <td>
+                    <span class="status-pill" [class.status-done]="visitaTecnicaConcluida(empresa)">
+                      {{ visitaTecnicaConcluida(empresa) ? 'Concluída' : 'Pendente' }}
+                    </span>
+                    @if (entrevistaVirtualConcluida(empresa) && (podeResponder || visitaTecnicaConcluida(empresa))) {
+                      <a
+                        class="btn btn-small btn-change-custom"
+                        [routerLink]="['/admin/visitatecnica', empresa.id]"
+                      >
+                        {{ podeResponder ? (visitaTecnicaConcluida(empresa) ? 'Abrir / editar' : 'Preencher') : 'Ver / exportar PDF' }}
+                      </a>
+                    } @else if (!entrevistaVirtualConcluida(empresa)) {
+                      <button type="button" class="btn btn-small" disabled title="Conclua primeiro a entrevista virtual">
+                        Aguardando entrevista
+                      </button>
+                    } @else {
+                      <small class="secondary-line">Aguardando o agente vinculado</small>
+                    }
                   </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="7" class="empty-state">Nenhuma empresa encontrada.</td>
+                  <td colspan="5" class="empty-state">Nenhuma empresa encontrada.</td>
                 </tr>
               }
             </tbody>
@@ -110,20 +129,13 @@
           <button type="button" class="btn btn-outline-primary btn-small" (click)="mudarPagina(currentPage - 1)" [disabled]="currentPage === 1">
             Anterior
           </button>
-
           <div class="page-numbers">
             @for (page of paginas; track page) {
-              <button
-                type="button"
-                class="page-number"
-                [class.active]="page === currentPage"
-                (click)="mudarPagina(page)"
-              >
+              <button type="button" class="page-number" [class.active]="page === currentPage" (click)="mudarPagina(page)">
                 {{ page }}
               </button>
             }
           </div>
-
           <button type="button" class="btn btn-outline-primary btn-small" (click)="mudarPagina(currentPage + 1)" [disabled]="currentPage === totalPages">
             Próxima
           </button>

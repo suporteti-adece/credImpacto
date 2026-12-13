@@ -1,1 +1,109 @@
-<p>virtual-interview works!</p>
+<section class="interview-page">
+  <div class="container interview-shell">
+    <header class="page-header">
+      <div>
+        <small class="breadcrumb-custom">credimpacto &gt; <a routerLink="/admin/entrevistas">Entrevistas</a> &gt; Entrevista virtual</small>
+        <h1 class="titulo">Entrevista virtual</h1>
+        @if (detalhes) {
+          <p class="subtitle">{{ detalhes.empresa.nome_empreendimento }} · {{ detalhes.empresa.nome_responsavel }}</p>
+        }
+      </div>
+      <div class="header-actions">
+        @if (entrevistaExiste) {
+          <button type="button" class="btn btn-outline-primary" title="Na janela de impressão, escolha Salvar como PDF" (click)="exportarPdf()">
+            <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+          </button>
+        }
+        <button type="button" class="btn btn-outline-primary" (click)="voltar()">Voltar à lista</button>
+      </div>
+    </header>
+
+    @if (mensagem) {
+      <div class="alert-box" [class.alert-error]="mensagemErro" role="status">{{ mensagem }}</div>
+    }
+
+    @if (carregando) {
+      <div class="form-card loading-state">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        Carregando dados da empresa...
+      </div>
+    } @else if (detalhes) {
+      <div class="form-card identity-card">
+        <h2>Identificação do empreendimento</h2>
+        <div class="identity-grid">
+          <div><span>Agente territorial</span><strong>{{ detalhes.atribuicao?.ass_atribuicao_agente?.nome || 'Sem agente atribuído' }}</strong></div>
+          <div><span>Empreendimento / nome fantasia</span><strong>{{ detalhes.empresa.nome_empreendimento || '—' }}</strong></div>
+          <div><span>Razão social / responsável cadastrado</span><strong>{{ detalhes.empresa.nome_responsavel || '—' }}</strong></div>
+          <div><span>CNPJ</span><strong>{{ detalhes.empresa.cnpj || '—' }}</strong></div>
+          <div><span>Município</span><strong>{{ detalhes.empresa.ass_cadastro_cidade?.nome_municipio || '—' }}</strong></div>
+          <div><span>Região de planejamento</span><strong>{{ detalhes.empresa.ass_cadastro_cidade?.ass_municipio_regiao?.nome || '—' }}</strong></div>
+          <div><span>Telefone / WhatsApp</span><strong>{{ detalhes.empresa.telefone || '—' }}</strong></div>
+        </div>
+      </div>
+
+      @if (!podeEditar) {
+        <div class="alert-box" role="status">
+          Modo de consulta: somente o agente atualmente vinculado pode responder ou editar. Use “Exportar PDF” para salvar uma cópia.
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="salvar()">
+        @for (section of sections; track section.title) {
+          <section class="form-card">
+            <h2>{{ section.title }}</h2>
+            @if (section.description) {
+              <p class="section-description">{{ section.description }}</p>
+            }
+            <div class="field-grid">
+              @for (field of section.fields; track field.name) {
+                <div class="field" [class.field-wide]="field.type === 'textarea' || field.type === 'checkbox'">
+                  @if (field.type === 'checkbox') {
+                    <label class="checkbox-field">
+                      <input type="checkbox" [formControlName]="field.name" />
+                      <span>{{ field.label }}</span>
+                    </label>
+                  } @else {
+                    <label [for]="'field-' + field.name">{{ field.label }}</label>
+                    @if (field.type === 'textarea') {
+                      <textarea class="form-control" [id]="'field-' + field.name" [formControlName]="field.name" rows="3"></textarea>
+                    } @else if (field.type === 'select') {
+                      <select class="form-select" [id]="'field-' + field.name" [formControlName]="field.name">
+                        @for (option of field.options; track option.label) {
+                          <option [ngValue]="option.value">{{ option.label }}</option>
+                        }
+                      </select>
+                    } @else {
+                      <input
+                        class="form-control"
+                        [id]="'field-' + field.name"
+                        [type]="field.type"
+                        [step]="field.type === 'number' ? '0.01' : null"
+                        [formControlName]="field.name"
+                      />
+                    }
+                    @if (form.get(field.name)?.invalid && form.get(field.name)?.touched) {
+                      <small class="text-error">Campo obrigatório.</small>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        @if (podeEditar) {
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline-primary" (click)="voltar()">Cancelar</button>
+            <button type="submit" class="btn btn-primary-custom" [disabled]="salvando || !detalhes.atribuicao">
+              @if (salvando) {
+                <i class="fa-solid fa-spinner fa-spin"></i> Salvando...
+              } @else {
+                Salvar entrevista virtual
+              }
+            </button>
+          </div>
+        }
+      </form>
+    }
+  </div>
+</section>

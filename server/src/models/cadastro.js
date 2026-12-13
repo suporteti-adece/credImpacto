@@ -14,6 +14,9 @@ module.exports = (sequelize, DataTypes) => {
       Cadastro.belongsTo(models.Profile, { foreignKey: 'profile_id', as: 'ass_cadastro_profile' });
       Cadastro.hasMany(models.Anexo, { foreignKey: 'cadastro_id', as: 'ass_cadastro_anexo' });
       Cadastro.hasMany(models.Atribuicao, { foreignKey: 'cadastro_id', as: 'ass_cadastro_atribuicao' });
+      Cadastro.hasOne(models.Entrevista, { foreignKey: 'cadastro_id', as: 'ass_cadastro_entrevista' });
+      Cadastro.hasOne(models.Interview_virtual, { foreignKey: 'cadastro_id', as: 'ass_cadastro_interview_virtual' });
+      Cadastro.hasOne(models.Interview_tecnical, { foreignKey: 'cadastro_id', as: 'ass_cadastro_interview_tecnical' });
     }
   }
   Cadastro.init({

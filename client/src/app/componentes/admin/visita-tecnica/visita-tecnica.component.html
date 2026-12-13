@@ -1,1 +1,171 @@
-<p>visita-tecnica works!</p>
+<section class="interview-page">
+  <div class="container interview-shell">
+    <header class="page-header">
+      <div>
+        <small class="breadcrumb-custom">credimpacto &gt; <a routerLink="/admin/entrevistas">Entrevistas</a> &gt; Visita técnica</small>
+        <h1 class="titulo">Visita técnica e parecer</h1>
+        @if (detalhes) {
+          <p class="subtitle">{{ detalhes.empresa.nome_empreendimento }} · {{ detalhes.empresa.nome_responsavel }}</p>
+        }
+      </div>
+      <div class="header-actions">
+        @if (visitaTecnicaConcluida) {
+          <button type="button" class="btn btn-outline-primary" title="Na janela de impressão, escolha Salvar como PDF" (click)="exportarPdf()">
+            <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+          </button>
+        }
+        <button type="button" class="btn btn-outline-primary" (click)="voltar()">Voltar à lista</button>
+      </div>
+    </header>
+
+    @if (mensagem) {
+      <div class="alert-box" [class.alert-error]="mensagemErro" role="status">{{ mensagem }}</div>
+    }
+
+    @if (carregando) {
+      <div class="form-card loading-state">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        Carregando dados da empresa...
+      </div>
+    } @else if (detalhes) {
+      <div class="form-card identity-card">
+        <h2>Identificação do empreendimento</h2>
+        <div class="identity-grid">
+          <div><span>Agente territorial</span><strong>{{ detalhes.atribuicao?.ass_atribuicao_agente?.nome || 'Sem agente atribuído' }}</strong></div>
+          <div><span>Empreendimento / nome fantasia</span><strong>{{ detalhes.empresa.nome_empreendimento || '—' }}</strong></div>
+          <div><span>CNPJ</span><strong>{{ detalhes.empresa.cnpj || '—' }}</strong></div>
+          <div><span>Responsável cadastrado</span><strong>{{ detalhes.empresa.nome_responsavel || '—' }}</strong></div>
+          <div><span>Município</span><strong>{{ detalhes.empresa.ass_cadastro_cidade?.nome_municipio || '—' }}</strong></div>
+          <div><span>Região de planejamento</span><strong>{{ detalhes.empresa.ass_cadastro_cidade?.ass_municipio_regiao?.nome || '—' }}</strong></div>
+          <div><span>Endereço cadastrado</span><strong>{{ detalhes.empresa.rua || '' }} {{ detalhes.empresa.numero || '' }} {{ detalhes.empresa.bairro || '' }}</strong></div>
+        </div>
+      </div>
+
+      @if (!virtualConcluida) {
+        <div class="alert-box alert-error" role="alert">
+          A entrevista virtual ainda não foi concluída. Preencha-a antes de iniciar a visita técnica.
+          <a [routerLink]="['/admin/virtualentrevista', cadastroId]">Abrir entrevista virtual</a>
+        </div>
+      } @else {
+        @if (!podeEditar) {
+          <div class="alert-box" role="status">
+            Modo de consulta: somente o agente atualmente vinculado pode responder ou editar. Use “Exportar PDF” para salvar uma cópia.
+          </div>
+        }
+        <form [formGroup]="form" (ngSubmit)="salvar()">
+          @for (section of sections; track section.title) {
+            <section class="form-card">
+              <h2>{{ section.title }}</h2>
+              @if (section.description) {
+                <p class="section-description">{{ section.description }}</p>
+              }
+              <div class="field-grid">
+                @for (field of section.fields; track field.name) {
+                  <div class="field" [class.field-wide]="field.type === 'textarea' || field.type === 'json'">
+                    <label [for]="'field-' + field.name">{{ field.label }}</label>
+                    @if (field.type === 'textarea' || field.type === 'json') {
+                      <textarea
+                        class="form-control"
+                        [id]="'field-' + field.name"
+                        [formControlName]="field.name"
+                        rows="3"
+                        [readonly]="field.readonly || false"
+                        [placeholder]="field.hint || ''"
+                      ></textarea>
+                    } @else if (field.type === 'select') {
+                      <select class="form-select" [id]="'field-' + field.name" [formControlName]="field.name" [disabled]="field.readonly || false">
+                        @for (option of field.options; track option.label) {
+                          <option [ngValue]="option.value">{{ option.label }}</option>
+                        }
+                      </select>
+                    } @else {
+                      <input
+                        class="form-control"
+                        [id]="'field-' + field.name"
+                        [type]="field.type"
+                        [step]="field.type === 'number' ? '0.01' : null"
+                        [formControlName]="field.name"
+                        [readonly]="field.readonly || false"
+                      />
+                    }
+                    @if (form.get(field.name)?.invalid && form.get(field.name)?.touched) {
+                      <small class="text-error">Campo obrigatório.</small>
+                    }
+                    @if (field.hint && field.type !== 'json') {
+                      <small class="field-hint">{{ field.hint }}</small>
+                    }
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          <section class="form-card">
+            <div class="section-heading">
+              <div>
+                <h2>5.4. Plano de aplicação do crédito</h2>
+                <p class="section-description">Inclua os itens previstos, quantidade e valor unitário.</p>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-small" (click)="adicionarItemPlano()">Adicionar item</button>
+            </div>
+            <div class="plan-list">
+              @for (item of planoAplicacao.controls; track $index; let i = $index) {
+                <div class="plan-row" [formGroup]="item">
+                  <div class="field">
+                    <label [for]="'plan-description-' + i">Produto / mercadoria / serviço</label>
+                    <input class="form-control" [id]="'plan-description-' + i" formControlName="descricao" />
+                  </div>
+                  <div class="field">
+                    <label [for]="'plan-quantity-' + i">Quantidade</label>
+                    <input class="form-control" [id]="'plan-quantity-' + i" type="number" min="0" step="0.01" formControlName="quantidade" />
+                  </div>
+                  <div class="field">
+                    <label [for]="'plan-unit-' + i">Valor unitário (R$)</label>
+                    <input class="form-control" [id]="'plan-unit-' + i" type="number" min="0" step="0.01" formControlName="valor_unitario" />
+                  </div>
+                  <div class="plan-total">
+                    <span>Valor total</span>
+                    <strong>{{ totalItem(i) | currency:'BRL' }}</strong>
+                  </div>
+                  <button type="button" class="remove-button" (click)="removerItemPlano(i)" aria-label="Remover item do plano">Remover</button>
+                </div>
+              } @empty {
+                <p class="empty-state">Nenhum item adicionado ao plano de aplicação.</p>
+              }
+            </div>
+            <div class="plan-grand-total"><span>Total do plano</span><strong>{{ totalPlanoAplicacao | currency:'BRL' }}</strong></div>
+          </section>
+
+          <section class="form-card">
+            <h2>6.3. Registros e evidências apresentados</h2>
+            <p class="section-description">Registre controles apresentados para análise interna da ADECE.</p>
+            <div class="evidence-list">
+              @for (evidencia of evidencias.controls; track $index; let i = $index) {
+                <div class="evidence-row" [formGroup]="evidencia">
+                  <label class="checkbox-field">
+                    <input type="checkbox" formControlName="apresentado" />
+                    <span>{{ evidenciasPadrao[i] }}</span>
+                  </label>
+                  <input class="form-control" type="text" formControlName="observacao" [attr.aria-label]="'Observação para ' + evidenciasPadrao[i]" placeholder="Observação curta" />
+                </div>
+              }
+            </div>
+          </section>
+
+          @if (podeEditar) {
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline-primary" (click)="voltar()">Cancelar</button>
+              <button type="submit" class="btn btn-primary-custom" [disabled]="salvando || !detalhes.atribuicao">
+                @if (salvando) {
+                  <i class="fa-solid fa-spinner fa-spin"></i> Salvando...
+                } @else {
+                  Salvar visita técnica
+                }
+              </button>
+            </div>
+          }
+        </form>
+      }
+    }
+  </div>
+</section>

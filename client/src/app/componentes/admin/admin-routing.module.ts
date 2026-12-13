@@ -20,8 +20,8 @@ const routes: Routes = [
   { path: 'verpolos', component: VerPolosComponent },
   { path: 'atribuicao', component: AtribuicaoComponent },
   { path: 'entrevistas', component: ViewInterviewComponent },
-  { path: 'visitatecnica', component: VisitaTecnicaComponent },
-  { path: 'virtualentrevista', component: VirtualInterviewComponent },
+  { path: 'visitatecnica/:cadastroId', component: VisitaTecnicaComponent },
+  { path: 'virtualentrevista/:cadastroId', component: VirtualInterviewComponent },
 ];
 
 @NgModule({

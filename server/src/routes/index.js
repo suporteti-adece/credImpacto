@@ -4,6 +4,7 @@ const cadastro = require("./cadastroRoutes");
 const empresa = require("./empresaRoutes");
 const user = require("./userRoutes");
 const operacional = require("./operacionalRoutes");
+const entrevistas = require("./interviewRoutes");
 
 module.exports = (app) => {
   app.use(
@@ -13,6 +14,7 @@ module.exports = (app) => {
     cadastro,
     empresa,
     user,
-    operacional
+    operacional,
+    entrevistas
   );
 };
