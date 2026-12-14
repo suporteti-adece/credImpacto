@@ -481,18 +481,22 @@ export class VirtualInterviewComponent implements OnInit {
       // ==========================================================
 
       const desenharCabecalho = (): void => {
-        const logoY = 8;
-        const logoHeight = 20;
-        const logoWidth = 52;
+        const linhaY = 32;
+        const logoBottomY = linhaY - 2;
+        const logoHeight = 12;
+        const logoWidth =
+          (logoHeight * logoAdece.naturalWidth) / logoAdece.naturalHeight;
+        const logoCredimpactoScale = 1.2;
+        const logoSdeScale = 0.8;
 
         // CredImpacto - esquerda
         this.adicionarLogoPdf(
           doc,
           logoCredimpacto,
           margin,
-          logoY,
-          logoWidth,
-          logoHeight,
+          logoBottomY - logoHeight * logoCredimpactoScale,
+          logoWidth * logoCredimpactoScale,
+          logoHeight * logoCredimpactoScale,
         );
 
         // Adece - centro
@@ -500,7 +504,7 @@ export class VirtualInterviewComponent implements OnInit {
           doc,
           logoAdece,
           (pageWidth - logoWidth) / 2,
-          logoY,
+          logoBottomY - logoHeight,
           logoWidth,
           logoHeight,
         );
@@ -509,15 +513,13 @@ export class VirtualInterviewComponent implements OnInit {
         this.adicionarLogoPdf(
           doc,
           logoSde,
-          pageWidth - margin - logoWidth,
-          logoY,
-          logoWidth,
-          logoHeight,
+          pageWidth - margin - logoWidth * logoSdeScale,
+          logoBottomY - logoHeight * logoSdeScale,
+          logoWidth * logoSdeScale,
+          logoHeight * logoSdeScale,
         );
 
         // Linha institucional
-        const linhaY = 32;
-
         doc.setFillColor(this.pdfColors.primary);
         doc.rect(margin, linhaY, contentWidth * 0.55, 1.5, 'F');
 
@@ -877,7 +879,7 @@ export class VirtualInterviewComponent implements OnInit {
     const altura = alturaOriginal * escala;
 
     const posicaoX = x + (maxWidth - largura) / 2;
-    const posicaoY = y + (maxHeight - altura) / 2;
+    const posicaoY = y + maxHeight - altura;
 
     doc.addImage(imagem, 'PNG', posicaoX, posicaoY, largura, altura);
   }
