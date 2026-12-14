@@ -3,6 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EntrevistaDetalhes, InterviewService } from '../../../services/interview.service';
 import { UserService } from '../../../services/user.service';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 interface VisitField {
   name: string;
@@ -33,6 +35,25 @@ const riskOptions = [
   styleUrl: './visita-tecnica.component.css',
 })
 export class VisitaTecnicaComponent implements OnInit {
+  exportandoPdf = false;
+
+  private readonly pdfColors = {
+    primary: '#00aabd',
+    secondary: '#007a8a',
+    accent: '#c1d12e',
+    text: '#333333',
+    muted: '#78838d',
+    surface: '#f1f7f8',
+    border: '#e5e7eb',
+    white: '#ffffff',
+  };
+
+  private readonly pdfLogos = {
+    credimpacto: 'assets/imgs/logos/LOGO CREDIMPACITO ADECE H.png',
+    sde: 'assets/imgs/logos/Logo-SDE---Horizontal.png',
+    adece: 'assets/imgs/logos/logo_adece.png',
+  };
+
   readonly riskFields = [
     'risco_serasa_empresa',
     'risco_spc_socios',
@@ -288,8 +309,523 @@ export class VisitaTecnicaComponent implements OnInit {
     return !!this.detalhes?.entrevistaTecnica && this.detalhes.entrevista?.status_intvtec === true;
   }
 
-  exportarPdf(): void {
-    window.print();
+  async exportarPdf(): Promise<void> {
+    if (
+      !this.detalhes ||
+      !this.visitaTecnicaConcluida ||
+      this.exportandoPdf ||
+      this.salvando
+    ) {
+      return;
+    }
+
+    this.exportandoPdf = true;
+    this.mensagem = '';
+    this.mensagemErro = false;
+
+    try {
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true,
+      });
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 14;
+      const contentWidth = pageWidth - margin * 2;
+      const detalhes = this.detalhes;
+      const empresa = detalhes.empresa;
+      const dadosVisita: Record<string, unknown> = {
+        ...detalhes.entrevistaTecnica,
+      };
+      const dataEmissao = new Date().toLocaleString('pt-BR');
+
+      doc.setProperties({
+        title: 'Visita Técnica - CredImpacto Adece',
+        subject: 'Formulário de visita técnica e parecer',
+        author: 'CredImpacto Adece',
+        creator: 'Sistema CredImpacto',
+        keywords: 'CredImpacto, Adece, SDE, Visita Técnica',
+      });
+
+      const [logoCredimpacto, logoAdece, logoSde] = await Promise.all([
+        this.carregarImagemPdf(this.pdfLogos.credimpacto),
+        this.carregarImagemPdf(this.pdfLogos.adece),
+        this.carregarImagemPdf(this.pdfLogos.sde),
+      ]);
+
+      const desenharCabecalho = (): void => {
+        const linhaY = 32;
+        const logoBottomY = linhaY - 2;
+        const logoHeight = 12;
+        const logoWidth =
+          (logoHeight * logoAdece.naturalWidth) / logoAdece.naturalHeight;
+        const logoCredimpactoScale = 1.2;
+        const logoSdeScale = 0.8;
+
+        this.adicionarLogoPdf(
+          doc,
+          logoCredimpacto,
+          margin,
+          logoBottomY - logoHeight * logoCredimpactoScale,
+          logoWidth * logoCredimpactoScale,
+          logoHeight * logoCredimpactoScale,
+        );
+        this.adicionarLogoPdf(
+          doc,
+          logoAdece,
+          (pageWidth - logoWidth) / 2,
+          logoBottomY - logoHeight,
+          logoWidth,
+          logoHeight,
+        );
+        this.adicionarLogoPdf(
+          doc,
+          logoSde,
+          pageWidth - margin - logoWidth * logoSdeScale,
+          logoBottomY - logoHeight * logoSdeScale,
+          logoWidth * logoSdeScale,
+          logoHeight * logoSdeScale,
+        );
+
+        doc.setFillColor(this.pdfColors.primary);
+        doc.rect(margin, linhaY, contentWidth * 0.55, 1.5, 'F');
+        doc.setFillColor(this.pdfColors.secondary);
+        doc.rect(
+          margin + contentWidth * 0.55,
+          linhaY,
+          contentWidth * 0.3,
+          1.5,
+          'F',
+        );
+        doc.setFillColor(this.pdfColors.accent);
+        doc.rect(
+          margin + contentWidth * 0.85,
+          linhaY,
+          contentWidth * 0.15,
+          1.5,
+          'F',
+        );
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.setTextColor(this.pdfColors.secondary);
+        doc.text('VISITA TÉCNICA E PARECER', pageWidth / 2, 42, {
+          align: 'center',
+        });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(this.pdfColors.muted);
+        doc.text('Programa CredImpacto Adece', pageWidth / 2, 48, {
+          align: 'center',
+        });
+      };
+
+      const tableMargin = {
+        top: 55,
+        bottom: 20,
+        left: margin,
+        right: margin,
+      };
+      const commonStyles = {
+        font: 'helvetica' as const,
+        fontSize: 10,
+        cellPadding: 3,
+        overflow: 'linebreak' as const,
+        valign: 'middle' as const,
+        textColor: this.pdfColors.text,
+        lineColor: this.pdfColors.border,
+        lineWidth: 0.15,
+      };
+      const commonHeadStyles = {
+        fillColor: this.pdfColors.secondary,
+        textColor: this.pdfColors.white,
+        fontStyle: 'bold' as const,
+        fontSize: 10,
+        halign: 'left' as const,
+      };
+
+      const identificacao: string[][] = [
+        [
+          'Agente territorial',
+          detalhes.atribuicao?.ass_atribuicao_agente?.nome ||
+            'Sem agente atribuído',
+        ],
+        [
+          'Empreendimento / nome fantasia',
+          empresa.nome_empreendimento || 'Não informado',
+        ],
+        [
+          'Razão social / responsável cadastrado',
+          empresa.nome_responsavel || 'Não informado',
+        ],
+        ['CNPJ', empresa.cnpj || 'Não informado'],
+        [
+          'Município',
+          empresa.ass_cadastro_cidade?.nome_municipio || 'Não informado',
+        ],
+        [
+          'Região de planejamento',
+          empresa.ass_cadastro_cidade?.ass_municipio_regiao?.nome ||
+            'Não informado',
+        ],
+        [
+          'Endereço cadastrado',
+          [empresa.rua, empresa.numero, empresa.bairro]
+            .filter(Boolean)
+            .join(', ') || 'Não informado',
+        ],
+      ];
+
+      autoTable(doc, {
+        startY: 55,
+        head: [[{ content: 'IDENTIFICAÇÃO DO EMPREENDIMENTO', colSpan: 2 }]],
+        body: identificacao,
+        theme: 'grid',
+        margin: tableMargin,
+        styles: commonStyles,
+        headStyles: commonHeadStyles,
+        alternateRowStyles: { fillColor: this.pdfColors.surface },
+        columnStyles: {
+          0: { cellWidth: 76, fontStyle: 'bold' },
+          1: { cellWidth: contentWidth - 76 },
+        },
+        rowPageBreak: 'avoid',
+      });
+
+      let currentY = this.obterFinalTabelaPdf(doc, 55) + 7;
+
+      for (const section of this.sections) {
+        const body: {
+          content: string;
+          styles?: {
+            fontStyle?: 'bold' | 'normal' | 'italic';
+            fillColor?: string;
+            textColor?: string;
+            fontSize?: number;
+            cellPadding?: number;
+          };
+        }[][] = [];
+
+        if (section.description) {
+          body.push([
+            {
+              content: section.description,
+              styles: {
+                fontStyle: 'italic',
+                fontSize: 9,
+                textColor: this.pdfColors.muted,
+                fillColor: this.pdfColors.surface,
+                cellPadding: 3,
+              },
+            },
+          ]);
+        }
+
+        for (const field of section.fields) {
+          body.push(
+            [
+              {
+                content: field.label,
+                styles: {
+                  fontStyle: 'bold',
+                  fontSize: 10,
+                  fillColor: this.pdfColors.surface,
+                  textColor: this.pdfColors.secondary,
+                  cellPadding: 3,
+                },
+              },
+            ],
+            [
+              {
+                content: this.formatarValorPdf(field, dadosVisita[field.name]),
+                styles: {
+                  fontStyle: 'normal',
+                  fontSize: 10,
+                  fillColor: this.pdfColors.white,
+                  textColor: this.pdfColors.text,
+                  cellPadding: 3.5,
+                },
+              },
+            ],
+          );
+        }
+
+        autoTable(doc, {
+          startY: currentY,
+          head: [[{ content: section.title }]],
+          body,
+          theme: 'grid',
+          margin: tableMargin,
+          styles: {
+            ...commonStyles,
+            valign: 'top',
+          },
+          headStyles: {
+            ...commonHeadStyles,
+            fontSize: 11,
+            cellPadding: 4,
+          },
+          columnStyles: { 0: { cellWidth: contentWidth } },
+          showHead: 'everyPage',
+          pageBreak: 'auto',
+          rowPageBreak: 'avoid',
+        });
+
+        currentY = this.obterFinalTabelaPdf(doc, currentY) + 7;
+      }
+
+      const planoAplicacao = Array.isArray(dadosVisita['plano_aplicacao'])
+        ? dadosVisita['plano_aplicacao'].filter(
+            (item): item is Record<string, unknown> =>
+              !!item && typeof item === 'object',
+          )
+        : [];
+      const linhasPlano = planoAplicacao.map((item) => {
+        const quantidade = this.numero(item['quantidade']);
+        const valorUnitario = this.numero(item['valor_unitario']);
+        return [
+          String(item['descricao'] || 'Não informado'),
+          this.formatarNumeroPdf(quantidade),
+          this.formatarMoedaPdf(valorUnitario),
+          this.formatarMoedaPdf(quantidade * valorUnitario),
+        ];
+      });
+      const totalPlano = planoAplicacao.reduce(
+        (total, item) =>
+          total +
+          this.numero(item['quantidade']) *
+            this.numero(item['valor_unitario']),
+        0,
+      );
+
+      autoTable(doc, {
+        startY: currentY,
+        head: [
+          [{ content: '5.4. PLANO DE APLICAÇÃO DO CRÉDITO', colSpan: 4 }],
+          ['Produto / mercadoria / serviço', 'Quantidade', 'Valor unitário', 'Valor total'],
+        ],
+        body: [
+          ...(linhasPlano.length
+            ? linhasPlano
+            : [['Nenhum item informado', '—', '—', '—']]),
+          [
+            {
+              content: 'Total do plano',
+              colSpan: 3,
+              styles: { fontStyle: 'bold' },
+            },
+            this.formatarMoedaPdf(totalPlano),
+          ],
+        ],
+        theme: 'grid',
+        margin: tableMargin,
+        styles: commonStyles,
+        headStyles: commonHeadStyles,
+        columnStyles: {
+          0: { cellWidth: contentWidth * 0.46 },
+          1: { cellWidth: contentWidth * 0.16, halign: 'right' },
+          2: { cellWidth: contentWidth * 0.19, halign: 'right' },
+          3: { cellWidth: contentWidth * 0.19, halign: 'right' },
+        },
+        rowPageBreak: 'avoid',
+      });
+      currentY = this.obterFinalTabelaPdf(doc, currentY) + 7;
+
+      const registros = Array.isArray(dadosVisita['registros_evidencias'])
+        ? dadosVisita['registros_evidencias'].filter(
+            (item): item is Record<string, unknown> =>
+              !!item && typeof item === 'object',
+          )
+        : [];
+      const linhasEvidencias = this.evidenciasPadrao.map((tipo) => {
+        const registro = registros.find((item) => item['tipo'] === tipo);
+        const apresentado =
+          registro?.['apresentado'] === true ||
+          registro?.['apresentado'] === 'true';
+        return [
+          tipo,
+          apresentado ? 'Sim' : 'Não',
+          String(registro?.['observacao'] || '—'),
+        ];
+      });
+
+      autoTable(doc, {
+        startY: currentY,
+        head: [
+          [{ content: '6.3. REGISTROS E EVIDÊNCIAS APRESENTADOS', colSpan: 3 }],
+          ['Registro', 'Apresentado', 'Observação'],
+        ],
+        body: linhasEvidencias,
+        theme: 'grid',
+        margin: tableMargin,
+        styles: commonStyles,
+        headStyles: commonHeadStyles,
+        columnStyles: {
+          0: { cellWidth: contentWidth * 0.4 },
+          1: { cellWidth: contentWidth * 0.2, halign: 'center' },
+          2: { cellWidth: contentWidth * 0.4 },
+        },
+        rowPageBreak: 'avoid',
+      });
+
+      const totalPaginas = doc.getNumberOfPages();
+      for (let pagina = 1; pagina <= totalPaginas; pagina++) {
+        doc.setPage(pagina);
+        const pageHeight = doc.internal.pageSize.getHeight();
+        desenharCabecalho();
+
+        doc.setDrawColor(this.pdfColors.primary);
+        doc.setLineWidth(0.4);
+        doc.line(margin, pageHeight - 16, pageWidth - margin, pageHeight - 16);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(this.pdfColors.muted);
+        doc.text('CredImpacto Adece | Visita técnica', margin, pageHeight - 11);
+        doc.text(`Emitido em: ${dataEmissao}`, margin, pageHeight - 6);
+        doc.text(
+          `Página ${pagina} de ${totalPaginas}`,
+          pageWidth - margin,
+          pageHeight - 11,
+          { align: 'right' },
+        );
+      }
+
+      const nomeEmpresa = this.normalizarNomeArquivo(
+        empresa.nome_empreendimento || 'empreendimento',
+      );
+      doc.save(`visita_tecnica_${nomeEmpresa}_${this.dataAtual()}.pdf`);
+
+      this.mensagem = 'PDF gerado com sucesso.';
+      this.mensagemErro = false;
+    } catch (error) {
+      console.error('Erro ao exportar visita técnica:', error);
+      this.mensagem = 'Não foi possível gerar o PDF da visita técnica.';
+      this.mensagemErro = true;
+    } finally {
+      this.exportandoPdf = false;
+    }
+  }
+
+  private carregarImagemPdf(caminho: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const imagem = new Image();
+
+      imagem.onload = () => resolve(imagem);
+      imagem.onerror = () => {
+        reject(new Error(`Não foi possível carregar a imagem: ${caminho}`));
+      };
+      imagem.src = new URL(caminho, document.baseURI).href;
+    });
+  }
+
+  private adicionarLogoPdf(
+    doc: jsPDF,
+    imagem: HTMLImageElement,
+    x: number,
+    y: number,
+    maxWidth: number,
+    maxHeight: number,
+  ): void {
+    const escala = Math.min(
+      maxWidth / imagem.naturalWidth,
+      maxHeight / imagem.naturalHeight,
+    );
+    const largura = imagem.naturalWidth * escala;
+    const altura = imagem.naturalHeight * escala;
+    const posicaoX = x + (maxWidth - largura) / 2;
+    const posicaoY = y + maxHeight - altura;
+
+    doc.addImage(imagem, 'PNG', posicaoX, posicaoY, largura, altura);
+  }
+
+  private obterFinalTabelaPdf(doc: jsPDF, fallback: number): number {
+    const documento = doc as jsPDF & {
+      lastAutoTable?: {
+        finalY?: number;
+      };
+    };
+
+    return documento.lastAutoTable?.finalY ?? fallback;
+  }
+
+  private formatarValorPdf(field: VisitField, valor: unknown): string {
+    if (
+      valor === null ||
+      valor === undefined ||
+      (typeof valor === 'string' && valor.trim() === '')
+    ) {
+      return 'Não informado';
+    }
+
+    if (field.type === 'select') {
+      const option = field.options?.find(
+        (item) => item.value === valor || String(item.value) === String(valor),
+      );
+      return option?.label ?? String(valor);
+    }
+
+    if (field.type === 'date') {
+      const partes = String(valor).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : String(valor);
+    }
+
+    if (field.type === 'number') {
+      const numero = Number(valor);
+      if (!Number.isFinite(numero)) return String(valor);
+
+      if (field.name === 'percentual_comprometimento') {
+        return `${this.formatarNumeroPdf(numero)}%`;
+      }
+
+      if (
+        field.name.startsWith('risco_') ||
+        [
+          'pontuacao_total',
+          'pontuacao_media',
+          'faixa_risco',
+          'status_parecer',
+        ].includes(field.name)
+      ) {
+        return this.formatarNumeroPdf(numero);
+      }
+
+      return this.formatarMoedaPdf(numero);
+    }
+
+    if (field.type === 'json' && typeof valor !== 'string') {
+      return JSON.stringify(valor, null, 2);
+    }
+
+    return String(valor).trim();
+  }
+
+  private formatarNumeroPdf(valor: number): string {
+    return new Intl.NumberFormat('pt-BR', {
+      maximumFractionDigits: 2,
+    }).format(valor);
+  }
+
+  private formatarMoedaPdf(valor: number): string {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(valor);
+  }
+
+  private normalizarNomeArquivo(nome: string): string {
+    return (
+      nome
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .substring(0, 100) || 'empreendimento'
+    );
   }
 
   adicionarItemPlano(): void {

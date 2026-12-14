@@ -10,8 +10,18 @@
       </div>
       <div class="header-actions">
         @if (visitaTecnicaConcluida) {
-          <button type="button" class="btn btn-outline-primary" title="Na janela de impressão, escolha Salvar como PDF" (click)="exportarPdf()">
-            <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            title="Exportar visita técnica em PDF"
+            [disabled]="exportandoPdf || salvando || carregando"
+            (click)="exportarPdf()"
+          >
+            @if (exportandoPdf) {
+              <i class="fa-solid fa-spinner fa-spin"></i> Gerando PDF...
+            } @else {
+              <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+            }
           </button>
         }
         <button type="button" class="btn btn-outline-primary" (click)="voltar()">Voltar à lista</button>
