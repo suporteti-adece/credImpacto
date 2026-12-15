@@ -36,7 +36,7 @@ class CadastroControllers {
     if (!cadastroEstaLiberado()) {
       return res.status(403).json({
         code: "CADASTRO_INDISPONIVEL",
-        message: "O cadastro será liberado a partir de 10 de janeiro de 2027.",
+        message: "O cadastro será liberado a partir de 16 de dezembro de 2026.",
       });
     }
 

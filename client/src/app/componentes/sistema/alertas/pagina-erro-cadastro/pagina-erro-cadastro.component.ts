@@ -7,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './pagina-erro-cadastro.component.css'
 })
 export class PaginaErroCadastroComponent {
-  readonly dataLiberacao = '10 de janeiro de 2027';
+  readonly dataLiberacao = '16 de dezembro de 2026';
 }
